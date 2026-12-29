@@ -45,15 +45,7 @@ const contentSnapshotSchema = z.object({
     twitter_card: z.string().nullable().optional(),
     schema_json: z.string().nullable().optional(),
   }).passthrough(),
-}).passthrough().superRefine((record, ctx) => {
-  if (record.content.id !== record.published_revision.id && !record.published_revision.id) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["published_revision", "id"],
-      message: "A published revision ID is required.",
-    });
-  }
-});
+}).passthrough();
 
 const contentSnapshots = defineCollection({
   loader: glob({

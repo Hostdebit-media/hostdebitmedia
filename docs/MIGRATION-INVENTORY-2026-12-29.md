@@ -4,7 +4,7 @@ Status: read-only inventory snapshot. No production data or infrastructure was c
 
 ## Scope and source
 
-Source inspected: Cloudflare D1 database `hdmedia-production`, current public content/revision/media/download tables, and the previously reviewed R2 object inventory. This document records observed values for migration planning; it is not a data export, backup, or migration script.
+Source inspected: Cloudflare D1 database `hdmedia-production`, current public content/revision/media/download tables, and the previously reviewed R2 object inventory. This document records observed values for migration planning; it is not a database export, backup, or migration script.
 
 ## Published content
 
@@ -26,9 +26,9 @@ Five entries still have the legacy `unclassified` content type and need an expli
 - `/workflows/client-welcome-packet-template/`
 - `/workflows/website-content-checklist-template/`
 
-For each published entry, preserve at minimum: `id`, `full_path`, `content_type`, `published_at`, `public_modified_at`, `published_revision_id`, revision number, title, excerpt, Markdown/HTML body, image reference, SEO title, meta description, focus keyword, canonical, robots directive, and structured data.
+For each published entry, the source snapshot preserves: `id`, `full_path`, `content_type`, publication timestamps, revision ID/number, title, excerpt, exact Markdown and HTML bodies, image reference, SEO title, meta description, keywords, canonical, robots directive, social metadata, and structured data.
 
-The 43-entry metadata inventory was read successfully. Full article bodies still need a controlled export and record-level reconciliation before content is committed to this repository.
+**Export status:** all 43 published revisions were read from D1 and committed as individual JSON source snapshots under [`migration/source-content/`](../migration/source-content/). The directory currently contains 43 records (~1.44 MB). A sample file was read back from GitHub and its Markdown/HTML lengths and SEO object were verified. This verifies repository presence and a sample read-back, not a full independent checksum comparison or a restorable D1 backup.
 
 ## Media and image review status
 
@@ -93,14 +93,13 @@ The public-only target must retain only data required to render public pages and
 
 ## Next migration tasks
 
-1. Export all 43 published records with their exact published revision bodies and SEO metadata into a local, checksummed, reviewable snapshot.
-2. Reconcile the six identified image exceptions with current public rendering, review provenance, and media delivery rules.
-3. Reconcile all 48 media records, 49 editorial R2 objects, and the 29 download records with exact object keys and checksums.
-4. Enumerate all public article paths and compare them with a live crawl, sitemap, and internal links.
-5. Resolve the five unclassified content types.
-6. Reconstruct the authoritative D1 migration history and inspect public Worker SQL/Cron dependencies.
-7. Import only into an isolated preview dataset/bucket after export validation.
+1. Reconcile the six identified image exceptions with current public rendering, review provenance, and media delivery rules.
+2. Reconcile all 48 media records, 49 editorial R2 objects, and the 29 download records with exact object keys and checksums.
+3. Enumerate all public article paths and compare them with a live crawl, sitemap, and internal links.
+4. Resolve the five unclassified content types.
+5. Reconstruct the authoritative D1 migration history and inspect public Worker SQL/Cron dependencies.
+6. Import normalized content only into an isolated preview dataset/bucket after export validation.
 
 ## Safety boundary
 
-All inspection in this snapshot was read-only. No D1 writes, R2 writes/deletes, Worker deployment, DNS changes, secret changes, or production configuration changes were performed. This snapshot is not a verified backup and must not be treated as one.
+All inspection in this snapshot was read-only. No D1 writes, R2 writes/deletes, Worker deployment, DNS changes, secret changes, or production configuration changes were performed. This snapshot is not a verified database backup and must not be treated as one.

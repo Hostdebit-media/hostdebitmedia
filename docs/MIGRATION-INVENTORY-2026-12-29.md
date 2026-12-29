@@ -40,7 +40,7 @@ Observed media records: 48.
 | pending | 10 |
 | no review record | 1 |
 
-Important: the image references attached to the 43 currently published revisions are not all approved:
+The image references attached to the 43 currently published revisions are not all approved:
 
 | Status of image referenced by a published revision | References |
 |---|---:|
@@ -48,7 +48,18 @@ Important: the image references attached to the 43 currently published revisions
 | pending | 5 |
 | no review record | 1 |
 
-This is a migration blocker to investigate, not a reason to silently approve or discard assets. Identify the six affected published entries, compare their current public rendering and media delivery path, then decide whether the media needs approval, replacement, or an exception backed by evidence. Do not expose pending media merely because a published revision references it.
+The six affected published entries have now been identified:
+
+| Public path | Image status | Notes |
+|---|---|---|
+| `/software/content-snare-alternatives/` | no review record | R2 object exists in the media inventory; review metadata is absent. |
+| `/software/planable-vs-recurpost/` | pending | Original editorial graphic. |
+| `/workflows/client-onboarding-email-template/` | pending | Original editorial graphic. |
+| `/workflows/client-sign-off-template/` | pending | Original editorial graphic. |
+| `/workflows/client-welcome-packet-template/` | pending | Original editorial graphic. |
+| `/workflows/website-content-checklist-template/` | pending | Original editorial graphic. |
+
+This is a migration blocker to investigate, not a reason to silently approve or discard assets. Compare current public rendering and media delivery behavior, inspect provenance/usage rights, then decide whether each image needs approval, replacement, or an evidence-backed exception. Do not expose pending media merely because a published revision references it.
 
 The earlier R2 inventory found 49 editorial/media objects. Reconcile this object count against the 48 `media` records and the separate `media_assets` table before copying objects. Do not assume `media` and `media_assets` are interchangeable.
 
@@ -83,7 +94,7 @@ The public-only target must retain only data required to render public pages and
 ## Next migration tasks
 
 1. Export all 43 published records with their exact published revision bodies and SEO metadata into a local, checksummed, reviewable snapshot.
-2. Identify the six published entries whose image reference is pending or has no review record.
+2. Reconcile the six identified image exceptions with current public rendering, review provenance, and media delivery rules.
 3. Reconcile all 48 media records, 49 editorial R2 objects, and the 29 download records with exact object keys and checksums.
 4. Enumerate all public article paths and compare them with a live crawl, sitemap, and internal links.
 5. Resolve the five unclassified content types.

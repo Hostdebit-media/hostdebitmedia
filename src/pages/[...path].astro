@@ -50,6 +50,13 @@ const publishedDate = content.published_at
 const modifiedDate = content.public_modified_at
   ? new Date(content.public_modified_at)
   : null;
+const section = fullPath.startsWith("/workflows/")
+  ? { label: "Workflows", href: "/workflows/" }
+  : fullPath.startsWith("/software/")
+    ? { label: "Software", href: "/software/" }
+    : fullPath.startsWith("/templates/")
+      ? { label: "Templates", href: "/templates/" }
+      : { label: "Explore", href: "/start-here/" };
 const dateFormat: Intl.DateTimeFormatOptions = {
   year: "numeric",
   month: "long",
@@ -72,9 +79,7 @@ const dateFormat: Intl.DateTimeFormatOptions = {
       <nav class="breadcrumbs" aria-label="Breadcrumb">
         <a href="/">Home</a>
         <span aria-hidden="true">/</span>
-        <a href={content.content_type === "workflow-guide" ? "/workflows/" : "/software/"}>
-          {content.content_type === "workflow-guide" ? "Workflows" : "Guides"}
-        </a>
+        <a href={section.href}>{section.label}</a>
       </nav>
 
       <article>

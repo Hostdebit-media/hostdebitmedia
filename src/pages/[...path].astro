@@ -39,7 +39,7 @@ const fullPath = content.full_path;
 const pageTitle = seo.seo_title?.trim() || revision.title;
 const description = seo.meta_description?.trim() || revision.excerpt;
 const canonicalUrl = seo.canonical_url?.trim()
-  || new URL(fullPath, Astro.site).toString();
+  || new URL(fullPath, Astro.site ?? "https://hostdebitmedia.com").toString();
 
 const robots = seo.robots_directive?.trim()
   || [

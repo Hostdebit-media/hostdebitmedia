@@ -1,0 +1,87 @@
+---
+const topics = [
+  { label: "Client onboarding", href: "/topics/client-onboarding/" },
+  { label: "Client reporting", href: "/topics/client-reporting/" },
+  { label: "Content approvals", href: "/topics/content-approvals/" },
+];
+const primary = [
+  { label: "Software", href: "/software/" },
+  { label: "Workflows", href: "/workflows/" },
+  { label: "Templates", href: "/templates/" },
+  { label: "Start here", href: "/start-here/" },
+];
+---
+<header class="site-header">
+  <div class="topic-bar">
+    <div class="site-container topic-bar__inner">
+      <a class="brand" href="/" aria-label="Hostdebitmedia home">
+        <span class="brand__name">hostdebit<span>media</span></span>
+        <span class="brand__tagline">THE AGENCY FIELD GUIDE</span>
+      </a>
+      <nav class="topic-nav" aria-label="Explore by topic">
+        <span class="topic-nav__label">Explore by topic</span>
+        {topics.map((topic) => <a href={topic.href}>{topic.label}</a>)}
+      </nav>
+    </div>
+  </div>
+  <div class="main-bar">
+    <div class="site-container main-bar__inner">
+      <nav class="primary-nav" aria-label="Main navigation">
+        {primary.map((item) => <a href={item.href}>{item.label}</a>)}
+      </nav>
+      <div class="header-actions">
+        <a href="/search/">Search</a>
+        <a class="newsletter-link" href="/newsletter/">Get the newsletter <span aria-hidden="true">↗</span></a>
+      </div>
+      <details class="mobile-menu">
+        <summary aria-label="Open navigation menu"><span></span><span></span><span></span></summary>
+        <nav aria-label="Mobile navigation">
+          <p class="eyebrow">Explore Hostdebitmedia</p>
+          {primary.map((item) => <a href={item.href}>{item.label}</a>)}
+          <p class="eyebrow">By topic</p>
+          {topics.map((topic) => <a href={topic.href}>{topic.label}</a>)}
+          <p class="eyebrow">More</p>
+          <a href="/newsletter/">Newsletter</a>
+          <a href="/about/">About</a>
+          <a href="/contact/">Contact</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+<style>
+.site-header { position: relative; z-index: 5; background: white; }
+.topic-bar { border-bottom: 1px solid var(--color-line); }
+.topic-bar__inner, .main-bar__inner { display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+.topic-bar__inner { min-height: 88px; }
+.brand { display: inline-flex; flex-direction: column; gap: .1rem; flex: 0 0 auto; text-decoration: none; }
+.brand__name { color: var(--color-ink); font-size: 1.65rem; font-weight: 850; letter-spacing: -.07em; line-height: 1; }
+.brand__name span { color: var(--color-brand); }
+.brand__tagline { color: var(--color-muted); font-size: .57rem; font-weight: 750; letter-spacing: .17em; }
+.topic-nav { display: flex; align-items: center; gap: 1.35rem; color: var(--color-muted); font-size: .78rem; }
+.topic-nav a, .primary-nav a, .header-actions a { text-decoration: none; font-weight: 650; }
+.topic-nav__label { color: #89939b; font-size: .65rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+.main-bar { border-bottom: 1px solid var(--color-line); }
+.main-bar__inner { min-height: 62px; }
+.primary-nav, .header-actions { display: flex; align-items: center; gap: 1.65rem; font-size: .88rem; }
+.header-actions { color: var(--color-muted); }
+.newsletter-link { color: var(--color-brand); }
+.mobile-menu { display: none; }
+@media (max-width: 850px) {
+  .topic-nav { gap: .8rem; }
+  .topic-nav__label { display: none; }
+}
+@media (max-width: 680px) {
+  .topic-bar__inner { min-height: 74px; }
+  .topic-nav, .primary-nav, .header-actions { display: none; }
+  .main-bar { border-bottom: 0; }
+  .main-bar__inner { min-height: 0; justify-content: flex-end; }
+  .mobile-menu { display: block; position: relative; }
+  .mobile-menu summary { display: flex; width: 44px; height: 44px; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; list-style: none; }
+  .mobile-menu summary::-webkit-details-marker { display: none; }
+  .mobile-menu summary span { display: block; width: 20px; height: 2px; background: var(--color-ink); }
+  .mobile-menu nav { position: absolute; top: calc(100% + 8px); right: 0; display: grid; gap: .65rem; width: min(86vw, 320px); padding: 1.25rem; border: 1px solid var(--color-line); border-radius: var(--radius-md); background: white; box-shadow: var(--shadow-soft); }
+  .mobile-menu nav a { padding: .2rem 0; font-weight: 650; text-decoration: none; }
+  .mobile-menu .eyebrow { margin: .4rem 0 0; }
+}
+</style>

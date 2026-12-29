@@ -57,5 +57,31 @@ if (page) {
 }
 ```
 
-This stage only adds validated content access. It does not connect to D1 at
-runtime, change production, create public routes, or import administration data.
+## Public content route
+
+The catch-all route `src/pages/[...path].astro` generates prerendered pages
+from the published collection. It uses `content.full_path` as the route
+source; it does not derive URLs from titles or snapshot filenames. Duplicate
+published paths fail the static-path generation step, and the root path is
+reserved for a dedicated homepage route.
+
+The route renders `body_markdown` with `markdown-it` configured with raw HTML
+disabled. This avoids executing HTML embedded in source Markdown. The original
+`body_html` remains unused by the public renderer.
+
+SEO output uses source title, description, canonical, robots, Open Graph and
+Twitter fields when present. Missing title and description values fall back to
+the published title and excerpt; canonical falls back to the configured site
+origin plus the exact source path. No structured data or image URL is invented.
+
+Because the application uses `output: "server"`, the content route explicitly
+sets `prerender = true`: the local immutable snapshots are converted to static
+pages during the build, rather than queried from D1 at request time.
+
+This is the first route implementation, not a visual-parity release. It does
+not yet recreate the global header, footer, navigation, templates, forms,
+homepage, topic indexes, media/download handlers, or the original design
+system. Those require their own verified inventories and components.
+
+This stage does not connect to D1 at runtime, change production, or import
+administration data.

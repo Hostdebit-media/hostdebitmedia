@@ -1,11 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "hostdebitmedia-preview",
-  "main": "@astrojs/cloudflare/entrypoints/server",
+  "main": "./dist/_worker.js/index.js",
   "compatibility_date": "2026-12-29",
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
-    "directory": "./dist/client",
+    "directory": "./dist",
     "binding": "ASSETS"
   }
 }

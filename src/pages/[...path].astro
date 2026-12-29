@@ -1,5 +1,6 @@
 ---
 import MarkdownIt from "markdown-it";
+import SiteLayout from "../layouts/SiteLayout.astro";
 import { getPublishedContent } from "../lib/content";
 
 export const prerender = true;
@@ -18,18 +19,14 @@ export async function getStaticPaths() {
     const fullPath = entry.data.content.full_path;
     const routePath = fullPath.replace(/^\//, "").replace(/\/$/, "");
 
-    // The homepage is handled by its own route, not by a catch-all parameter.
+    // The homepage is reserved for a dedicated homepage implementation.
     if (!routePath) return [];
-
     if (seenPaths.has(fullPath)) {
       throw new Error(`Duplicate published content path: ${fullPath}`);
     }
     seenPaths.add(fullPath);
 
-    return [{
-      params: { path: routePath },
-      props: { entry },
-    }];
+    return [{ params: { path: routePath }, props: { entry } }];
   });
 }
 
@@ -40,7 +37,6 @@ const pageTitle = seo.seo_title?.trim() || revision.title;
 const description = seo.meta_description?.trim() || revision.excerpt;
 const canonicalUrl = seo.canonical_url?.trim()
   || new URL(fullPath, Astro.site ?? "https://hostdebitmedia.com").toString();
-
 const robots = seo.robots_directive?.trim()
   || [
     content.noindex ? "noindex" : "index",
@@ -54,146 +50,83 @@ const publishedDate = content.published_at
 const modifiedDate = content.public_modified_at
   ? new Date(content.public_modified_at)
   : null;
+const dateFormat: Intl.DateTimeFormatOptions = {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+};
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{pageTitle}</title>
-    {description && <meta name="description" content={description} />}
-    <meta name="robots" content={robots} />
-    <link rel="canonical" href={canonicalUrl} />
-    <meta property="og:type" content="article" />
-    <meta property="og:title" content={seo.og_title?.trim() || pageTitle} />
-    {description && (
-      <meta
-        property="og:description"
-        content={seo.og_description?.trim() || description}
-      />
-    )}
-    <meta property="og:url" content={canonicalUrl} />
-    <meta name="twitter:card" content={seo.twitter_card?.trim() || "summary"} />
-    <meta name="twitter:title" content={seo.og_title?.trim() || pageTitle} />
-    {description && (
-      <meta
-        name="twitter:description"
-        content={seo.og_description?.trim() || description}
-      />
-    )}
-  </head>
-  <body>
-    <main>
+<SiteLayout
+  title={pageTitle}
+  description={description}
+  canonical={canonicalUrl}
+  robots={robots}
+  ogType="article"
+  ogTitle={seo.og_title?.trim() || pageTitle}
+  ogDescription={seo.og_description?.trim() || description}
+  twitterCard={seo.twitter_card?.trim() || "summary"}
+>
+  <main class="article-shell">
+    <div class="article-container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href={content.content_type === "workflow-guide" ? "/workflows/" : "/software/"}>
+          {content.content_type === "workflow-guide" ? "Workflows" : "Guides"}
+        </a>
+      </nav>
+
       <article>
-        <header>
+        <header class="article-header">
+          <p class="eyebrow">{content.content_type.replaceAll("-", " ")}</p>
           <h1>{revision.title}</h1>
-          {revision.excerpt && <p class="excerpt">{revision.excerpt}</p>}
-          <div class="dates">
+          {revision.excerpt && <p class="article-excerpt">{revision.excerpt}</p>}
+          <div class="article-meta">
             {publishedDate && (
-              <time datetime={content.published_at ?? undefined}>
-                Published {publishedDate.toLocaleDateString("en-US", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
-              </time>
+              <span>Published <time datetime={content.published_at ?? undefined}>{publishedDate.toLocaleDateString("en-US", dateFormat)}</time></span>
             )}
             {modifiedDate && (
-              <time datetime={content.public_modified_at ?? undefined}>
-                Updated {modifiedDate.toLocaleDateString("en-US", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
-              </time>
+              <span>Updated <time datetime={content.public_modified_at ?? undefined}>{modifiedDate.toLocaleDateString("en-US", dateFormat)}</time></span>
             )}
           </div>
         </header>
-        <div class="article-content" set:html={renderedMarkdown} />
+
+        <div class="article-layout">
+          <div class="prose article-body" set:html={renderedMarkdown} />
+          <aside class="article-aside">
+            <p class="eyebrow">The Agency Field Guide</p>
+            <p>Practical software guidance and repeatable workflows for small digital agencies.</p>
+            <a href="/start-here/">Find your starting point <span aria-hidden="true">↗</span></a>
+          </aside>
+        </div>
       </article>
-    </main>
-  </body>
-</html>
+    </div>
+  </main>
+</SiteLayout>
 
 <style>
-  :global(*) {
-    box-sizing: border-box;
-  }
-
-  :global(body) {
-    margin: 0;
-    color: #20252b;
-    background: #fff;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    line-height: 1.7;
-  }
-
-  main {
-    width: min(100% - 2rem, 760px);
-    margin: 3rem auto 6rem;
-  }
-
-  h1 {
-    margin: 0;
-    font-size: clamp(2rem, 5vw, 3.25rem);
-    line-height: 1.15;
-    letter-spacing: -0.035em;
-  }
-
-  .excerpt {
-    margin: 1.25rem 0 0;
-    color: #58616b;
-    font-size: 1.15rem;
-  }
-
-  .dates {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
-    margin-top: 1.25rem;
-    color: #68717a;
-    font-size: 0.875rem;
-  }
-
-  .article-content {
-    margin-top: 2.5rem;
-    overflow-wrap: anywhere;
-  }
-
-  .article-content :global(h2),
-  .article-content :global(h3) {
-    margin-top: 2.25em;
-    line-height: 1.25;
-  }
-
-  .article-content :global(a) {
-    color: #155f9b;
-    text-underline-offset: 0.15em;
-  }
-
-  .article-content :global(img) {
-    max-width: 100%;
-    height: auto;
-  }
-
-  .article-content :global(table) {
-    display: block;
-    max-width: 100%;
-    overflow-x: auto;
-    border-collapse: collapse;
-  }
-
-  .article-content :global(th),
-  .article-content :global(td) {
-    padding: 0.6rem 0.8rem;
-    border: 1px solid #d8dde2;
-    text-align: left;
-  }
-
-  @media (max-width: 600px) {
-    main {
-      margin-top: 1.5rem;
-    }
-  }
+.article-shell { min-height: 55vh; padding: 2rem 0 1rem; background: #fff; }
+.article-container { width: min(100% - 48px, 1080px); margin-inline: auto; }
+.breadcrumbs { display: flex; flex-wrap: wrap; gap: .55rem; color: #77838b; font-size: .8rem; }
+.breadcrumbs a { text-decoration: none; }
+.article-header { max-width: 820px; margin: 3rem auto 0; padding-bottom: 2.25rem; border-bottom: 1px solid var(--color-line); }
+.article-header .eyebrow { margin-bottom: 1rem; }
+.article-header h1 { max-width: 800px; margin: 0; color: var(--color-ink); font-family: var(--font-display); font-size: clamp(2.35rem, 5.4vw, 4.25rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.08; }
+.article-excerpt { max-width: 720px; margin: 1.35rem 0 0; color: var(--color-muted); font-size: clamp(1.05rem, 2vw, 1.3rem); line-height: 1.55; }
+.article-meta { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin-top: 1.5rem; color: #77838b; font-size: .8rem; }
+.article-layout { display: grid; grid-template-columns: minmax(0, 760px) minmax(190px, 240px); align-items: start; gap: 3rem; max-width: 1080px; margin: 2.5rem auto 0; }
+.article-body { min-width: 0; }
+.article-aside { position: sticky; top: 2rem; margin-top: 1rem; padding: 1.25rem; border: 1px solid var(--color-line); border-radius: var(--radius-md); background: var(--color-canvas); color: var(--color-muted); font-size: .88rem; }
+.article-aside p:not(.eyebrow) { margin: .5rem 0 1rem; }
+.article-aside a { color: var(--color-brand); font-weight: 700; text-decoration: none; }
+@media (max-width: 800px) {
+  .article-layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .article-aside { position: static; max-width: 460px; }
+}
+@media (max-width: 640px) {
+  .article-container { width: min(100% - 32px, 1080px); }
+  .article-header { margin-top: 2rem; }
+  .article-header h1 { font-size: clamp(2.1rem, 10vw, 3rem); }
+}
 </style>

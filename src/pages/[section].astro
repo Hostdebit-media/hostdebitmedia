@@ -4,28 +4,29 @@ import { getPublishedContent } from "../lib/content";
 
 export const prerender = true;
 
-const sections = {
-  software: {
-    title: "Software guides for small agencies",
-    description: "Independent comparisons and practical evaluations to help small agencies choose tools with clearer costs, limits and workflows.",
-    eyebrow: "CHOOSE WITH CLARITY",
-    pathPrefix: "/software/",
-  },
-  workflows: {
-    title: "Agency workflows and practical guides",
-    description: "Repeatable processes, checklists and operating methods for smoother client delivery and more consistent agency work.",
-    eyebrow: "MAKE IT REPEATABLE",
-    pathPrefix: "/workflows/",
-  },
-  templates: {
-    title: "Templates and useful resources",
-    description: "Practical starting points, checklists and resources for organising everyday agency work.",
-    eyebrow: "PUT IDEAS INTO PRACTICE",
-    pathPrefix: null,
-  },
-};
+
 
 export async function getStaticPaths() {
+  const sections = {
+    software: {
+      title: "Software guides for small agencies",
+      description: "Independent comparisons and practical evaluations to help small agencies choose tools with clearer costs, limits and workflows.",
+      eyebrow: "CHOOSE WITH CLARITY",
+      pathPrefix: "/software/",
+    },
+    workflows: {
+      title: "Agency workflows and practical guides",
+      description: "Repeatable processes, checklists and operating methods for smoother client delivery and more consistent agency work.",
+      eyebrow: "MAKE IT REPEATABLE",
+      pathPrefix: "/workflows/",
+    },
+    templates: {
+      title: "Templates and useful resources",
+      description: "Practical starting points, checklists and resources for organising everyday agency work.",
+      eyebrow: "PUT IDEAS INTO PRACTICE",
+      pathPrefix: null,
+    },
+  };
   const published = await getPublishedContent();
   return Object.entries(sections).map(([section, config]) => {
     const entries = section === "templates"

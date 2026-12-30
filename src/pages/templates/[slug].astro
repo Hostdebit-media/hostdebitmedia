@@ -96,6 +96,7 @@ const { template } = Astro.props;
 const headingStart = template.source.indexOf("\n# ");
 let article = headingStart >= 0 ? template.source.slice(headingStart + 1) : template.source;
 article = article.replace(/\nJump to a section[^\n]*\n[\s\S]*?(?=\n!\[|\n## )/, "\n");
+article = article.replace(/^h\.\*\*Hostdebit Media\*\*Independent publication\s*$/gm, "");
 article = article.replace(/!\[([^\]]*)\]\([^)]+\)/g, "*$1*");
 article = article.replace(/\nOn this page[\s\S]*$/, "");
 article = article.replaceAll("https://hostdebitmedia.com", "");

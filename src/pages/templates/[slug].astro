@@ -97,9 +97,8 @@ const headingStart = template.source.indexOf("\n# ");
 let article = headingStart >= 0 ? template.source.slice(headingStart + 1) : template.source;
 article = article.replace(/\nJump to a section[^\n]*\n[\s\S]*?(?=\n!\[|\n## )/, "\n");
 article = article.replace(/^h\.\*\*Hostdebit Media\*\*Independent publication\s*$/gm, "");
-article = article.replace(/!\[([^\]]*)\]\([^)]+\)/g, "*$1*");
 article = article.replace(/\nOn this page[\s\S]*$/, "");
-article = article.replaceAll("https://hostdebitmedia.com", "");
+article = article.replace(/(?<!!)(\\[[^\\]]+\\])\\(https:\\/\\/hostdebitmedia\\.com(\\/[^)]+)\\)/g, "$1($2)");
 const renderedArticle = markdown.render(article);
 const canonical = `https://hostdebitmedia.com/templates/${Astro.params.slug}/`;
 const robots = Astro.url.hostname.endsWith("workers.dev") ? "noindex, nofollow" : "index, follow";
@@ -135,6 +134,7 @@ const robots = Astro.url.hostname.endsWith("workers.dev") ? "noindex, nofollow" 
 .template-article :global(h1) { margin: 0 0 1.5rem; color: var(--color-ink); font-family: var(--font-display); font-size: clamp(2.35rem, 5.4vw, 4.25rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.08; }
 .template-article :global(h2) { margin-top: 2.6rem; }
 .template-article :global(a) { overflow-wrap: anywhere; }
+.template-article :global(img) { display: block; max-width: 100%; height: auto; margin: 1.75rem auto; border-radius: var(--radius-md); }
 @media (max-width: 640px) {
   .template-container { width: min(100% - 32px, 1080px); }
   .template-article { margin-top: 2rem; }

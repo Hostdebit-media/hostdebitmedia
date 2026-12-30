@@ -98,7 +98,7 @@ let article = headingStart >= 0 ? template.source.slice(headingStart + 1) : temp
 article = article.replace(/\nJump to a section[^\n]*\n[\s\S]*?(?=\n!\[|\n## )/, "\n");
 article = article.replace(/^h\.\*\*Hostdebit Media\*\*Independent publication\s*$/gm, "");
 article = article.replace(/\nOn this page[\s\S]*$/, "");
-article = article.replace(/(?<!!)\\[([^\\]]+)\\]\\(https:\\/\\/hostdebitmedia\\.com(\\/[^)]+)\\)/g, "[$1]($2)");
+article = article.replace(/(?<!!)\[([^\]]+)\]\(https:\/\/hostdebitmedia\.com(\/[^)]+)\)/g, "[$1]($2)");
 const renderedArticle = markdown.render(article);
 const canonical = `https://hostdebitmedia.com/templates/${Astro.params.slug}/`;
 const robots = Astro.url.hostname.endsWith("workers.dev") ? "noindex, nofollow" : "index, follow";

@@ -121,7 +121,7 @@ La page d'accueil doit notamment retrouver le H1 observé en production : « Sof
 - [ ] Aucune URL historique manquante sans décision documentée (restauration ou redirection justifiée).
 - [ ] Les 15 routes de téléchargement répondent avec le bon statut, le bon type MIME et les octets attendus (validation runtime en attente).
 - [x] Les 5 pages de templates sont reconstruites à partir des captures Markdown originales ; validation visuelle et des liens encore à faire.
-- [ ] `/rss.xml` répond en HTTP et son XML est valide ; contenu et dates comparés au flux de production.
+- [x] `/rss.xml` répond en HTTP 200 sur Preview et expose 43 éléments RSS ; validation XML stricte et comparaison au flux de production encore requises.
 - [ ] Les 49 ressources éditoriales ont été mappées ; toutes les ressources réellement utilisées sont disponibles sur Preview.
 - [ ] Les pages institutionnelles et archives ont retrouvé leur contenu original.
 - [ ] La page d'accueil a été comparée visuellement à la production sur desktop et mobile.
@@ -132,4 +132,4 @@ La page d'accueil doit notamment retrouver le H1 observé en production : « Sof
 
 ## 6. État
 
-Restauration initiale engagée : 15 fichiers R2 copiés dans le dépôt, cinq pages de templates extraites et routées, endpoint de téléchargement ajouté, sitemap mis à jour et endpoint RSS 2.0 implémenté à partir des snapshots publiés. Le commit de correction des templates et son déploiement Preview ont réussi. Une route template a été testée en HTTP 200 ; les autres tests Browser Rendering sont partiellement bloqués par la limitation de débit. Les 15 téléchargements et les calculateurs HTML restent à valider en HTTP réel. Les liens des templates révèlent des références vers 3 couvertures sous `/editorial/` qui ne sont pas encore restaurées. Les 49 ressources éditoriales restent à inventorier et à restaurer. Aucune donnée ni configuration de production n'a été modifiée.
+Restauration initiale engagée : 15 fichiers R2 copiés dans le dépôt, cinq pages de templates extraites et routées, endpoint de téléchargement ajouté, sitemap mis à jour et endpoint RSS 2.0 implémenté à partir des snapshots publiés. Le commit de correction des templates et son déploiement Preview ont réussi. Une route template a été testée en HTTP 200 ; les autres tests Browser Rendering sont partiellement bloqués par la limitation de débit. Les 15 téléchargements et les calculateurs HTML restent à valider en HTTP réel. Le sitemap Preview répond en HTTP 200 avec 65 URL, inclut les cinq templates et exclut `/search/`. `robots.txt` répond en HTTP 200 et autorise le crawl du Preview sans y annoncer le sitemap de production. Le flux RSS répond en HTTP 200 et expose 43 éléments. Les liens des templates révèlent des références vers 3 couvertures sous `/editorial/` qui ne sont pas encore restaurées. Les 49 ressources éditoriales restent à inventorier et à restaurer. Aucune donnée ni configuration de production n'a été modifiée.

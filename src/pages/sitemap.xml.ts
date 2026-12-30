@@ -5,6 +5,9 @@ export const prerender = true;
 const staticPaths = [
   "/", "/software/", "/workflows/", "/templates/", "/topics/",
   "/topics/client-onboarding/", "/topics/client-reporting/", "/topics/content-approvals/",
+  "/templates/client-approval-workflow-tracker/", "/templates/client-intake/",
+  "/templates/client-onboarding-questionnaire/", "/templates/client-onboarding/",
+  "/templates/monthly-client-reporting/",
   "/about/", "/advertise/", "/contact/", "/disclosures/", "/editorial-policy/",
   "/how-we-test/", "/newsletter/", "/newsletter/privacy/", "/start-here/",
 ];

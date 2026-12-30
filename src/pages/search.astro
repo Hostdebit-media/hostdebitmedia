@@ -1,0 +1,77 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { getPublishedContent } from "../lib/content";
+export const prerender = true;
+const published = await getPublishedContent();
+const searchItems = published.map(({ data }) => ({
+  title: data.published_revision.title,
+  excerpt: data.published_revision.excerpt || "",
+  path: data.content.full_path,
+  type: data.content.content_type.replaceAll("-", " "),
+})).sort((a,b)=>a.title.localeCompare(b.title));
+---
+<SiteLayout title="Search Hostdebitmedia" description="Search practical agency software guides, workflows and templates." canonical="https://hostdebitmedia.com/search/" robots="noindex, follow">
+  <main class="search-page">
+    <div class="site-container">
+      <header><p class="eyebrow">FIND A RESOURCE</p><h1>Search Hostdebitmedia.</h1><p>Find software guides, workflows and practical resources for small digital agencies.</p></header>
+      <label for="site-search">Search guides and resources</label>
+      <input id="site-search" type="search" placeholder="Try “client onboarding” or “reporting software”" autocomplete="off" />
+      <p id="search-status" aria-live="polite">{searchItems.length} published resources available.</p>
+      <div id="search-results" class="search-results"></div>
+    </div>
+  </main>
+</SiteLayout>
+<script is:inline define:vars={{ searchItems }}>
+  const input = document.getElementById("site-search");
+  const results = document.getElementById("search-results");
+  const status = document.getElementById("search-status");
+  const render = () => {
+    const query = (input?.value || "").trim().toLowerCase();
+    const terms = query.split(/\s+/).filter(Boolean);
+    const matches = searchItems.filter((item) => {
+      const haystack = (item.title + " " + item.excerpt + " " + item.type + " " + item.path).toLowerCase();
+      return terms.every((term) => haystack.includes(term));
+    }).slice(0, 30);
+    results.replaceChildren();
+    status.textContent = query ? matches.length + " matching resources" : searchItems.length + " published resources available.";
+    if (query && matches.length === 0) {
+      const empty = document.createElement("p");
+      empty.textContent = "No matching resources. Try a broader search term.";
+      results.append(empty);
+      return;
+    }
+    for (const item of matches) {
+      const article = document.createElement("article");
+      article.className = "search-result";
+      const kicker = document.createElement("p");
+      kicker.className = "search-kicker";
+      kicker.textContent = item.type;
+      const heading = document.createElement("h2");
+      const link = document.createElement("a");
+      link.href = item.path;
+      link.textContent = item.title;
+      heading.append(link);
+      const excerpt = document.createElement("p");
+      excerpt.textContent = item.excerpt;
+      article.append(kicker, heading, excerpt);
+      results.append(article);
+    }
+  };
+  input?.addEventListener("input", render);
+  render();
+</script>
+<style>
+.search-page { min-height: 60vh; padding: 3.5rem 0 5rem; }
+.search-page header { max-width: 760px; margin: 0 auto 2rem; }
+.search-page h1 { margin: .5rem 0 1rem; font-family: var(--font-display); font-size: clamp(2.6rem, 5vw, 4rem); font-weight: 500; letter-spacing: -.05em; }
+.search-page header > p:last-child { color: var(--color-muted); }
+.search-page label { display: block; max-width: 760px; margin: 0 auto .5rem; font-weight: 650; }
+.search-page input { display: block; width: min(100%, 760px); min-height: 48px; margin: 0 auto; padding: .75rem 1rem; border: 1px solid var(--color-line); border-radius: var(--radius-sm); background: white; color: var(--color-text); font: inherit; }
+#search-status { max-width: 760px; margin: .75rem auto 1.5rem; color: var(--color-muted); font-size: .85rem; }
+.search-results { max-width: 760px; margin-inline: auto; }
+.search-result { padding: 1.25rem 0; border-top: 1px solid var(--color-line); }
+.search-kicker { margin: 0 0 .35rem; color: var(--color-brand); font-size: .7rem; font-weight: 750; text-transform: uppercase; letter-spacing: .08em; }
+.search-result h2 { margin: 0; font-family: var(--font-display); font-size: 1.5rem; font-weight: 500; }
+.search-result h2 a { text-decoration: none; }
+.search-result > p:last-child { color: var(--color-muted); font-size: .9rem; }
+</style>

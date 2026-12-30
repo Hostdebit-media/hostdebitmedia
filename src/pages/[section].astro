@@ -38,7 +38,7 @@ export async function getStaticPaths() {
           return data.content.content_type === "resource-library"
             || /template|checklist|tracker|calculator|toolkit|worksheet/.test(searchable);
         })
-      : published.filter(({ data }) => data.content.full_path.startsWith(config.pathPrefix));
+      : published.filter(({ data }) => data.content.full_path.startsWith(config.pathPrefix ?? "/__none__/"));
     return { params: { section }, props: { config, entries } };
   });
 }

@@ -78,7 +78,7 @@ const formatDate = (value?: string | null) => {
       </div>
     </section>
 
-    {#if workflows.length > 0}
+    {{workflows.length > 0 && (
       <section class="home-section content-section" id="workflows">
         <div class="site-container">
           <div class="section-heading">
@@ -97,9 +97,9 @@ const formatDate = (value?: string | null) => {
           </div>
         </div>
       </section>
-    {/if}
+    )}}
 
-    {#if software.length > 0}
+    {{software.length > 0 && (
       <section class="home-section content-section soft-section" id="software">
         <div class="site-container">
           <div class="section-heading">
@@ -118,9 +118,9 @@ const formatDate = (value?: string | null) => {
           </div>
         </div>
       </section>
-    {/if}
+    )}}
 
-    {#if resources.length > 0}
+    {{resources.length > 0 && (
       <section class="home-section content-section" id="templates">
         <div class="site-container">
           <div class="section-heading">
@@ -139,9 +139,9 @@ const formatDate = (value?: string | null) => {
           </div>
         </div>
       </section>
-    {/if}
+    )}}
 
-    {#if recent.length > 0}
+    {{recent.length > 0 && (
       <section class="home-section recent-section">
         <div class="site-container recent-layout">
           <div>
@@ -162,7 +162,7 @@ const formatDate = (value?: string | null) => {
           </div>
         </div>
       </section>
-    {/if}
+    )}}
 
     <section class="method-section">
       <div class="site-container method-inner">

@@ -32,6 +32,8 @@ jobs:
       - name: Astro diagnostics
         run: npm run check
       - name: Build preview application
+        env:
+          PUBLIC_ROBOTS: "noindex, nofollow"
         run: npm run build
       - name: Deploy isolated preview Worker
         if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}

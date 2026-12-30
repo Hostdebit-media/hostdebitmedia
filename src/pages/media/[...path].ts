@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { getApprovedEditorialMediaEntries } from "../../../lib/media";
+import { getApprovedEditorialMediaEntries } from "../../lib/media";
 
 export const prerender = false;
 

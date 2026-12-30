@@ -24,6 +24,7 @@ const {
   twitterCard = "summary",
 } = Astro.props;
 const absoluteCanonical = canonical || (Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined);
+const effectiveRobots = Astro.url.hostname.endsWith(".workers.dev") ? "noindex, nofollow" : robots;
 ---
 <!doctype html>
 <html lang="en">
@@ -33,7 +34,7 @@ const absoluteCanonical = canonical || (Astro.site ? new URL(Astro.url.pathname,
     <meta name="theme-color" content="#ffffff" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
-    <meta name="robots" content={robots} />
+    <meta name="robots" content={effectiveRobots} />
     {absoluteCanonical && <link rel="canonical" href={absoluteCanonical} />}
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={ogTitle || title} />

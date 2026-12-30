@@ -1,0 +1,88 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { getPublishedContent } from "../lib/content";
+
+export const prerender = true;
+
+const sections = {
+  software: {
+    title: "Software guides for small agencies",
+    description: "Independent comparisons and practical evaluations to help small agencies choose tools with clearer costs, limits and workflows.",
+    eyebrow: "CHOOSE WITH CLARITY",
+    pathPrefix: "/software/",
+  },
+  workflows: {
+    title: "Agency workflows and practical guides",
+    description: "Repeatable processes, checklists and operating methods for smoother client delivery and more consistent agency work.",
+    eyebrow: "MAKE IT REPEATABLE",
+    pathPrefix: "/workflows/",
+  },
+  templates: {
+    title: "Templates and useful resources",
+    description: "Practical starting points, checklists and resources for organising everyday agency work.",
+    eyebrow: "PUT IDEAS INTO PRACTICE",
+    pathPrefix: null,
+  },
+};
+
+export async function getStaticPaths() {
+  const published = await getPublishedContent();
+  return Object.entries(sections).map(([section, config]) => {
+    const entries = section === "templates"
+      ? published.filter(({ data }) => {
+          const searchable = [
+            data.content.full_path,
+            data.published_revision.title,
+            data.published_revision.excerpt,
+          ].join(" ").toLowerCase();
+          return data.content.content_type === "resource-library"
+            || /template|checklist|tracker|calculator|toolkit|worksheet/.test(searchable);
+        })
+      : published.filter(({ data }) => data.content.full_path.startsWith(config.pathPrefix));
+    return { params: { section }, props: { config, entries } };
+  });
+}
+
+const { config, entries } = Astro.props;
+---
+
+<SiteLayout title={config.title} description={config.description} canonical={`https://hostdebitmedia.com/${Astro.params.section}/`} ogType="website">
+  <main class="listing-shell">
+    <div class="site-container">
+      <header class="listing-header">
+        <p class="eyebrow">{config.eyebrow}</p>
+        <h1>{config.title}</h1>
+        <p>{config.description}</p>
+        <span class="listing-count">{entries.length} published {entries.length === 1 ? "guide" : "guides"}</span>
+      </header>
+      {entries.length > 0 ? (
+        <div class="listing-grid">
+          {entries.map(({ data }) => (
+            <article class="listing-card">
+              <p class="card-kicker">{data.content.content_type.replaceAll("-", " ")}</p>
+              <h2><a href={data.content.full_path}>{data.published_revision.title}</a></h2>
+              <p>{data.published_revision.excerpt}</p>
+              <a class="card-link" href={data.content.full_path}>Read the guide <span aria-hidden="true">↗</span></a>
+            </article>
+          ))}
+        </div>
+      ) : <p>No published resources are currently available in this section.</p>}
+    </div>
+  </main>
+</SiteLayout>
+
+<style>
+.listing-shell { min-height: 55vh; padding: 4.5rem 0 2rem; }
+.listing-header { max-width: 760px; margin-bottom: 2.5rem; }
+.listing-header h1 { margin: .5rem 0 1rem; font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 500; letter-spacing: -.05em; line-height: 1.08; }
+.listing-header > p:not(.eyebrow) { max-width: 650px; color: var(--color-muted); font-size: 1.1rem; line-height: 1.6; }
+.listing-count { display: inline-block; margin-top: .8rem; color: var(--color-muted); font-size: .8rem; }
+.listing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+.listing-card { display: flex; min-height: 250px; flex-direction: column; align-items: flex-start; padding: 1.5rem; border: 1px solid var(--color-line); border-radius: var(--radius-sm); background: white; }
+.card-kicker { margin: 0 0 .7rem; color: var(--color-brand); font-size: .68rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+.listing-card h2 { margin: 0; font-family: var(--font-display); font-size: 1.5rem; font-weight: 500; line-height: 1.2; }
+.listing-card h2 a { text-decoration: none; }
+.listing-card > p:not(.card-kicker) { margin: .85rem 0 1.25rem; color: var(--color-muted); font-size: .9rem; }
+.card-link { margin-top: auto; color: var(--color-brand); font-size: .9rem; font-weight: 700; text-decoration: none; }
+@media (max-width: 760px) { .listing-grid { grid-template-columns: 1fr; } .listing-shell { padding-top: 3rem; } }
+</style>

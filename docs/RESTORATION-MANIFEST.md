@@ -20,25 +20,25 @@ Stockage source observé : bucket R2 `hdmedia-media-production` (inventaire en l
 
 ### 1.2 Routes de téléchargement
 
-Les clés ci-dessous sont des candidats de correspondance fondés sur les slugs et l'inventaire partiel déjà observé. Elles ne doivent pas être codées en dur avant vérification dans l'inventaire complet R2.
+L'inventaire R2 complet a maintenant été relu en lecture seule (78 objets). Les correspondances ci-dessous restent des candidates : la clé existe, mais le lien exact entre chaque route publique et chaque objet doit encore être confirmé dans le HTML source de production.
 
 | Route historique | Clé R2 candidate | Vérification requise |
 |---|---|---|
 | `/downloads/agency-operations-toolkit-v2/` | `downloads/agency-operations-toolkit-v2.xlsx` | Confirmer clé, taille, MIME et checksum |
-| `/downloads/client-intake-form-v2/` | `downloads/client-intake-form-v2.*` | Identifier extension et clé exacte |
-| `/downloads/client-onboarding-questionnaire-v2/` | `downloads/client-onboarding-questionnaire-v2.*` | Identifier extension et clé exacte |
-| `/downloads/onboarding-checklist-v1/` | `downloads/onboarding-checklist-v1.*` | Identifier extension et clé exacte |
-| `/downloads/client-intake-form-v1/` | `downloads/client-intake-form-v1.*` | Identifier extension et clé exacte |
-| `/downloads/client-onboarding-questionnaire-v1/` | `downloads/client-onboarding-questionnaire-v1.*` | Identifier extension et clé exacte |
-| `/downloads/monthly-client-reporting-v2/` | `downloads/monthly-client-reporting-v2.*` | Identifier extension et clé exacte |
-| `/downloads/monthly-client-reporting-v1/` | `downloads/monthly-client-reporting-v1.*` | Identifier extension et clé exacte |
-| `/downloads/client-approval-tracker-v2/` | `downloads/client-approval-tracker-v2.*` | Identifier extension et clé exacte |
-| `/downloads/client-approval-tracker-v1/` | `downloads/client-approval-tracker-v1.*` | Identifier extension et clé exacte |
+| `/downloads/client-intake-form-v2/` | `downloads/client-intake-form-template-v2.txt` ou `downloads/digital-agency-client-intake-form-v2.txt` | Identifier extension et clé exacte |
+| `/downloads/client-onboarding-questionnaire-v2/` | `downloads/client-onboarding-questionnaire-v2.txt` | Identifier extension et clé exacte |
+| `/downloads/onboarding-checklist-v1/` | `downloads/onboarding-v1-1.xlsx` (candidat à confirmer) | Identifier extension et clé exacte |
+| `/downloads/client-intake-form-v1/` | `downloads/digital-agency-client-intake-v1.txt` ou `downloads/client-intake-v1.txt` | Identifier extension et clé exacte |
+| `/downloads/client-onboarding-questionnaire-v1/` | `downloads/client-onboarding-questionnaire-v1.txt` | Identifier extension et clé exacte |
+| `/downloads/monthly-client-reporting-v2/` | `downloads/monthly-client-reporting-checklist-v2.txt` | Identifier extension et clé exacte |
+| `/downloads/monthly-client-reporting-v1/` | `downloads/monthly-client-reporting-v1.txt` | Identifier extension et clé exacte |
+| `/downloads/client-approval-tracker-v2/` | `downloads/client-approval-tracker-v2.csv` | Identifier extension et clé exacte |
+| `/downloads/client-approval-tracker-v1/` | `downloads/client-approval-tracker-v1.csv` | Identifier extension et clé exacte |
 | `/downloads/agency-operations-calculators-v1/` | `downloads/agency-operations-calculators-v1.html` | Confirmer clé et comportement attendu |
 | `/downloads/agency-reporting-cost-calculator-v1/` | `downloads/agency-reporting-cost-calculator-v1.html` | Confirmer clé et comportement attendu |
-| `/downloads/agency-operations-calculator-tests-v1/` | `downloads/agency-operations-calculator-tests-v1.*` | Identifier extension et clé exacte |
-| `/downloads/agency-reporting-workload-tco-v1/` | `downloads/agency-reporting-workload-tco-v1.csv` | Confirmer clé, MIME et checksum |
-| `/downloads/independent-agency-workflow-test-results-v1/` | `downloads/independent-agency-workflow-test-results-v1.*` | Identifier extension et clé exacte |
+| `/downloads/agency-operations-calculator-tests-v1/` | `downloads/agency-operations-calculator-tests-v1.csv` | Identifier extension et clé exacte |
+| `/downloads/agency-reporting-workload-tco-v1/` | `downloads/hostdebitmedia-reporting-workload-tco-v1.csv` | Confirmer clé, MIME et checksum |
+| `/downloads/independent-agency-workflow-test-results-v1/` | `downloads/independent-agency-workflow-test-results-v1.csv` | Identifier extension et clé exacte |
 
 **Important :** les fichiers HTML peuvent être des outils interactifs et non de simples pièces jointes. Il faut inspecter leur contenu, leurs dépendances et leur comportement avant de choisir entre page HTML dédiée et téléchargement.
 
@@ -54,7 +54,7 @@ Les clés ci-dessous sont des candidats de correspondance fondés sur les slugs 
 
 ### 2.1 Téléchargements
 
-Clés déjà observées dans l'inventaire partiel :
+Clés exactes confirmées dans l'inventaire complet en lecture seule (29 objets au total) :
 
 - `downloads/agency-operations-toolkit-v2.xlsx`
 - `downloads/agency-reporting-workload-tco-v1.csv`
@@ -63,7 +63,7 @@ Clés déjà observées dans l'inventaire partiel :
 - `downloads/agency-reporting-cost-calculator-v1.html`
 - `downloads/website-content-checklist-template-v1.xlsx`
 
-Les 23 autres clés doivent être exportées depuis l'inventaire complet et rapprochées des liens présents dans les pages de production. Les 29 objets ne doivent pas être supposés tous associés aux 15 routes manquantes.
+Autres clés de téléchargement confirmées : `downloads/agency-acceptance-gate-tests.csv`, `downloads/agency-onboarding-trigger-tests.csv`, `downloads/client-approval-tracker-v1.csv`, `downloads/client-approval-tracker-v2.csv`, `downloads/client-intake-form-template-v2.txt`, `downloads/client-intake-v1.txt`, `downloads/client-onboarding-email-template-v1.txt`, `downloads/client-onboarding-questionnaire-v1.txt`, `downloads/client-onboarding-questionnaire-v2.txt`, `downloads/client-sign-off-template-v1.txt`, `downloads/client-welcome-packet-template-v1.txt`, `downloads/digital-agency-client-intake-form-v2.txt`, `downloads/digital-agency-client-intake-v1.txt`, `downloads/hostdebitmedia-agency-reporting-dashboard-v1.html`, `downloads/hostdebitmedia-reporting-evaluation-protocol-v1.txt`, `downloads/hostdebitmedia-reporting-workload-reference-v1.sql`, `downloads/hostdebitmedia-reporting-workload-tco-v1.csv`, `downloads/monthly-client-reporting-checklist-v2.txt`, `downloads/monthly-client-reporting-v1.txt`, `downloads/onboarding-v1-1.xlsx`, `downloads/planable-recurpost-cost-scenarios.csv`, `downloads/website-content-checklist-template-v1.txt`, `downloads/website-content-checklist-template-v1.xlsx`. L'inventaire contient donc bien 29 objets, mais les 29 ne correspondent pas nécessairement aux 15 routes manquantes.
 
 ### 2.2 Images et ressources éditoriales
 
@@ -126,4 +126,4 @@ La page d'accueil doit notamment retrouver le H1 observé en production : « Sof
 
 ## 6. État
 
-Manifeste créé ; restauration non commencée. Les correspondances marquées « candidat » restent à confirmer à partir de l'inventaire complet. La production n'a pas été modifiée.
+Manifeste créé et enrichi avec l'inventaire R2 complet (78 clés : 29 téléchargements et 49 ressources éditoriales). Les correspondances route → objet restent à confirmer en comparant les liens des pages de production. Aucune donnée ni configuration de production n'a été modifiée.

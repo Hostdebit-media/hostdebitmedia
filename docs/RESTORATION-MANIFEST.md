@@ -12,15 +12,15 @@ Stockage source observé : bucket R2 `hdmedia-media-production` (inventaire en l
 
 | Route historique | Source attendue | Action | État |
 |---|---|---|---|
-| `/templates/client-approval-workflow-tracker/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | Implémenté, tests runtime à faire |
-| `/templates/client-intake/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | Implémenté, tests runtime à faire |
-| `/templates/client-onboarding-questionnaire/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | Implémenté, tests runtime à faire |
-| `/templates/client-onboarding/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | Implémenté, tests runtime à faire |
-| `/templates/monthly-client-reporting/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | Implémenté, tests runtime à faire |
+| `/templates/client-approval-workflow-tracker/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | HTTP 200 vérifié sur Preview le 30/12/2026 ; contrôle visuel restant |
+| `/templates/client-intake/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | HTTP 200 vérifié sur Preview le 30/12/2026 ; contrôle visuel restant |
+| `/templates/client-onboarding-questionnaire/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | HTTP 200 vérifié sur Preview le 30/12/2026 ; contrôle visuel restant |
+| `/templates/client-onboarding/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | HTTP 200 vérifié sur Preview le 30/12/2026 ; contrôle visuel restant |
+| `/templates/monthly-client-reporting/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | HTTP 200 vérifié sur Preview le 30/12/2026 ; contrôle visuel restant |
 
 ### 1.2 Routes de téléchargement
 
-L'inventaire R2 complet a maintenant été relu en lecture seule (78 objets). Les correspondances ci-dessous restent des candidates : la clé existe, mais le lien exact entre chaque route publique et chaque objet doit encore être confirmé dans le HTML source de production.
+L'inventaire R2 complet a été relu en lecture seule (78 objets). Les routes publiques et leurs fichiers locaux ont été vérifiés en HTTP sur Preview. La correspondance exacte entre certains noms de fichiers locaux et les clés R2 d'origine reste à réconcilier ; aucune écriture R2 n'a été effectuée.
 
 | Route historique | Clé R2 candidate | Vérification requise |
 |---|---|---|
@@ -40,13 +40,13 @@ L'inventaire R2 complet a maintenant été relu en lecture seule (78 objets). Le
 | `/downloads/agency-reporting-workload-tco-v1/` | `downloads/hostdebitmedia-reporting-workload-tco-v1.csv` | Fichier copié ; vérifier le comportement HTTP et le checksum après déploiement |
 | `/downloads/independent-agency-workflow-test-results-v1/` | `downloads/independent-agency-workflow-test-results-v1.csv` | Identifier extension et clé exacte |
 
-**Important :** les fichiers HTML peuvent être des outils interactifs et non de simples pièces jointes. Il faut inspecter leur contenu, leurs dépendances et leur comportement avant de choisir entre page HTML dédiée et téléchargement.
+**Calculateurs HTML :** les deux fichiers ont été inspectés et testés dans un navigateur sur Preview. Ils sont autonomes, sans requêtes externes. Les quatre modèles du calculateur d'opérations affichent leurs résultats par défaut ; le modèle de rentabilité a été testé avec modification d'une entrée. Le calculateur de reporting a été testé avec modification du nombre de clients et entrée invalide ; les résultats se recalculent et la validation affiche l'erreur attendue.
 
 ### 1.3 Flux RSS
 
 | Route | Action | État |
 |---|---|---|
-| `/rss.xml` | Endpoint Astro RSS 2.0 ajouté à partir des contenus publiés, avec URL canoniques, titres, extraits et dates source. Validation HTTP/XML après déploiement encore requise. | Implémenté, test runtime à faire |
+| `/rss.xml` | Endpoint Astro RSS 2.0 issu des contenus publiés. Test Preview : HTTP 200, XML strictement analysable, racine `rss`, 43 éléments. | Vérifié le 30/12/2026 |
 
 ## 2. Inventaire des ressources R2
 
@@ -119,17 +119,17 @@ La page d'accueil doit notamment retrouver le H1 observé en production : « Sof
 - [x] Les cinq routes de templates ajoutées au sitemap.
 - [ ] 81 URL historiques inventoriées et comparées au Preview.
 - [ ] Aucune URL historique manquante sans décision documentée (restauration ou redirection justifiée).
-- [ ] Les 15 routes de téléchargement répondent avec le bon statut, le bon type MIME et les octets attendus (validation runtime en attente).
-- [x] Les 5 pages de templates sont reconstruites à partir des captures Markdown originales ; validation visuelle et des liens encore à faire.
-- [x] `/rss.xml` répond en HTTP 200 sur Preview et expose 43 éléments RSS ; validation XML stricte et comparaison au flux de production encore requises.
+- [x] Les 15 routes de téléchargement répondent HTTP 200 ; MIME et Content-Disposition vérifiés ; les 15 tailles en octets correspondent exactement aux fichiers de la branche GitHub.
+- [x] Les 5 pages de templates répondent HTTP 200 ; 37 destinations internes uniques extraites des cinq pages répondent toutes HTTP 200. Validation visuelle desktop/mobile encore à faire.
+- [x] `/rss.xml` répond HTTP 200 ; XML strict valide (DOMParser sans erreur) et 43 éléments RSS. Comparaison au flux de production encore requise.
 - [ ] Les 49 ressources éditoriales ont été mappées ; toutes les ressources réellement utilisées sont disponibles sur Preview.
 - [ ] Les pages institutionnelles et archives ont retrouvé leur contenu original.
 - [ ] La page d'accueil a été comparée visuellement à la production sur desktop et mobile.
-- [ ] `npm run check` et `npm run build` réussissent.
+- [x] `npm run check` et `npm run build` réussissent sur le commit `4f03796` (GitHub Actions, validation réussie).
 - [ ] Le crawl final ne révèle aucune route historique cassée.
-- [ ] Le Worker Preview reste isolé des bases et buckets de production.
-- [ ] PR #1 reste en brouillon et aucune fusion/déploiement production n'est effectué avant décision explicite.
+- [x] Le Worker Preview reste isolé des bases et buckets de production (binding `ASSETS` uniquement ; aucune liaison D1/R2 de production).
+- [x] PR #1 reste ouverte en brouillon et non fusionnée ; aucun déploiement production effectué.
 
 ## 6. État
 
-Restauration initiale engagée : 15 fichiers R2 copiés dans le dépôt, cinq pages de templates extraites et routées, endpoint de téléchargement ajouté, sitemap mis à jour et endpoint RSS 2.0 implémenté à partir des snapshots publiés. Le commit de correction des templates et son déploiement Preview ont réussi. Une route template a été testée en HTTP 200 ; les autres tests Browser Rendering sont partiellement bloqués par la limitation de débit. Les 15 téléchargements et les calculateurs HTML restent à valider en HTTP réel. Le sitemap Preview répond en HTTP 200 avec 65 URL, inclut les cinq templates et exclut `/search/`. `robots.txt` répond en HTTP 200 et autorise le crawl du Preview sans y annoncer le sitemap de production. Le flux RSS répond en HTTP 200 et expose 43 éléments. Les liens des templates révèlent des références vers 3 couvertures sous `/editorial/` qui ne sont pas encore restaurées. Les 49 ressources éditoriales restent à inventorier et à restaurer. Aucune donnée ni configuration de production n'a été modifiée.
+Restauration initiale engagée : 15 fichiers copiés dans le dépôt, cinq pages de templates restaurées, routes de téléchargement, sitemap et RSS ajoutés. Sur le Preview déployé depuis le commit `4f03796`, les cinq templates répondent HTTP 200. Leurs 37 destinations internes uniques testées répondent toutes HTTP 200. Les 15 routes de téléchargement répondent HTTP 200 avec MIME et Content-Disposition attendus ; les tailles reçues correspondent exactement aux tailles des fichiers de la branche GitHub. Les deux calculateurs HTML ont été testés en navigateur : les quatre modèles du calculateur d'opérations affichent leurs résultats par défaut et le calculateur de reporting recalcule correctement après modification d'entrée et rejette une entrée invalide. `/sitemap.xml` répond HTTP 200, est un XML valide et contient 65 URL ; `/rss.xml` est un XML valide avec 43 éléments ; `robots.txt` répond HTTP 200 et autorise le crawl du Preview. Les workflows GitHub de validation et de déploiement Preview ont réussi sur le commit `4f03796`. Restent à faire : comparaison visuelle desktop/mobile, réconciliation exacte des clés R2 sources pour certains fichiers, restauration/mapping des 49 ressources éditoriales, rétablissement du contenu original des pages institutionnelles et de la homepage (dont le H1), et contrôle de l'ensemble des 81 URL historiques. Les trois couvertures référencées dans les templates ne sont pas encore restaurées. Aucune donnée ni configuration de production n'a été modifiée.

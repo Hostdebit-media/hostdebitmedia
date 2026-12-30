@@ -29,6 +29,16 @@
 - The additional editorial object is `editorial/a19399b0-5971-40d6-abcb-1d53f25d7171/fallback.webp`.
 - The Content Snare media row points to the `original` object and its fallback key is present in D1, but the object itself has no review record. Keep this asset on hold pending visual/provenance review.
 
+### Preview copy completed (2026-12-30)
+
+- Created a separate R2 bucket `hdmedia-media-preview` in WEUR. The Preview Worker uses the `MEDIA` binding to this bucket; it has no binding to the production R2 bucket.
+- Copied the 37 approved images referenced by published revisions into the Preview bucket, preserving their exact R2 object keys.
+- Verification: 37/37 objects present; byte counts and ETags match the production source objects; total 6,513,495 bytes (~6.51 MB).
+- The Preview media endpoint was tested in-browser: 37/37 approved image URLs returned HTTP 200 with `image/png` and nonzero bodies. A representative image decoded at 1200×630.
+- The five pending and one unreviewed published image references are not copied and return HTTP 404. This is intentional; do not expose them before review.
+- Five additional primary media records are not referenced by the 43 published revisions, and the extra fallback object is not used by the approved public pages. Their migration remains out of scope until their usage is established.
+- No production R2 objects, metadata, D1 rows, or review states were changed.
+
 ## 3. Image review exceptions
 
 The following six published pages reference images that are not approved in the image-review registry:
@@ -129,7 +139,8 @@ These are proposals only; the source D1 records were not modified.
 
 - [ ] Review the six image exceptions and record explicit migration decisions.
 - [ ] Generate a full 48-row media manifest including unreferenced media records; distinguish current published references from unused/orphaned assets.
-- [ ] Copy or bind the exact R2 objects in a non-production environment and verify checksums after transfer.
+- [x] Copy the 37 approved images referenced by published revisions to isolated Preview R2; verify 37/37 source/target ETags and byte counts.
+- [ ] Reconcile the five unreferenced media records and the additional fallback object before deciding whether they belong in the public rebuild.
 - [ ] Validate all 29 downloads by file signature/content parsing, not just object existence or size.
 - [ ] Test all download links from their landing pages, preserving filenames and versions.
 - [ ] Apply validated MIME and Content-Disposition headers in the rebuilt download route.

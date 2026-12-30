@@ -4,25 +4,26 @@ import { getPublishedContent } from "../../lib/content";
 
 export const prerender = true;
 
-const topics = {
-  "client-onboarding": {
-    title: "Client onboarding",
-    description: "Guides and workflows for collecting client inputs, setting expectations and getting new agency projects ready to start.",
-    terms: /onboarding|client intake|kickoff|client portal|welcome email/i,
-  },
-  "client-reporting": {
-    title: "Client reporting",
-    description: "Practical guidance on reporting tools, recurring reports, dashboards, data quality and client-facing delivery.",
-    terms: /reporting|dashboard|analytics|report|metrics/i,
-  },
-  "content-approvals": {
-    title: "Content approvals",
-    description: "Processes and tools for review cycles, client feedback, approvals, sign-off and controlled content revisions.",
-    terms: /approval|approvals|sign-off|feedback|content calendar/i,
-  },
-};
+
 
 export async function getStaticPaths() {
+  const topics = {
+    "client-onboarding": {
+      title: "Client onboarding",
+      description: "Guides and workflows for collecting client inputs, setting expectations and getting new agency projects ready to start.",
+      terms: /onboarding|client intake|kickoff|client portal|welcome email/i,
+    },
+    "client-reporting": {
+      title: "Client reporting",
+      description: "Practical guidance on reporting tools, recurring reports, dashboards, data quality and client-facing delivery.",
+      terms: /reporting|dashboard|analytics|report|metrics/i,
+    },
+    "content-approvals": {
+      title: "Content approvals",
+      description: "Processes and tools for review cycles, client feedback, approvals, sign-off and controlled content revisions.",
+      terms: /approval|approvals|sign-off|feedback|content calendar/i,
+    },
+  };
   const published = await getPublishedContent();
   return Object.entries(topics).map(([topic, config]) => {
     const entries = published.filter(({ data }) => config.terms.test([

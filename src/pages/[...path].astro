@@ -2,6 +2,7 @@
 import MarkdownIt from "markdown-it";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { getPublishedContent } from "../lib/content";
+import { getApprovedEditorialImage } from "../lib/media";
 
 export const prerender = true;
 
@@ -32,6 +33,7 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { content, published_revision: revision, seo } = entry.data;
+const coverImage = getApprovedEditorialImage(revision.image_id);
 const fullPath = content.full_path;
 const pageTitle = seo.seo_title?.trim() || revision.title;
 const description = seo.meta_description?.trim() || revision.excerpt;
@@ -97,6 +99,12 @@ const dateFormat: Intl.DateTimeFormatOptions = {
           </div>
         </header>
 
+        {coverImage && (
+          <figure class="article-cover">
+            <img src={coverImage} alt={revision.title} loading="eager" fetchpriority="high" decoding="async" />
+          </figure>
+        )}
+
         <div class="article-layout">
           <div class="prose article-body" set:html={renderedMarkdown} />
           <aside class="article-aside">
@@ -120,6 +128,8 @@ const dateFormat: Intl.DateTimeFormatOptions = {
 .article-header h1 { max-width: 800px; margin: 0; color: var(--color-ink); font-family: var(--font-display); font-size: clamp(2.35rem, 5.4vw, 4.25rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.08; }
 .article-excerpt { max-width: 720px; margin: 1.35rem 0 0; color: var(--color-muted); font-size: clamp(1.05rem, 2vw, 1.3rem); line-height: 1.55; }
 .article-meta { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin-top: 1.5rem; color: #77838b; font-size: .8rem; }
+.article-cover { max-width: 1080px; margin: 2.25rem auto 0; }
+.article-cover img { display: block; width: 100%; height: auto; border-radius: var(--radius-md); }
 .article-layout { display: grid; grid-template-columns: minmax(0, 760px) minmax(190px, 240px); align-items: start; gap: 3rem; max-width: 1080px; margin: 2.5rem auto 0; }
 .article-body { min-width: 0; }
 .article-aside { position: sticky; top: 2rem; margin-top: 1rem; padding: 1.25rem; border: 1px solid var(--color-line); border-radius: var(--radius-md); background: var(--color-canvas); color: var(--color-muted); font-size: .88rem; }

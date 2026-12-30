@@ -1,0 +1,112 @@
+import type { APIRoute } from "astro";
+
+export const prerender = false;
+
+const downloads = {
+  "agency-operations-toolkit-v2": {
+    file: "agency-operations-toolkit-v2.xlsx",
+    disposition: "attachment",
+  },
+  "client-intake-form-v2": {
+    file: "client-intake-form-v2.txt",
+    disposition: "attachment",
+  },
+  "client-onboarding-questionnaire-v2": {
+    file: "client-onboarding-questionnaire-v2.txt",
+    disposition: "attachment",
+  },
+  "onboarding-checklist-v1": {
+    file: "onboarding-checklist-v1.xlsx",
+    disposition: "attachment",
+  },
+  "client-intake-form-v1": {
+    file: "client-intake-form-v1.txt",
+    disposition: "attachment",
+  },
+  "client-onboarding-questionnaire-v1": {
+    file: "client-onboarding-questionnaire-v1.txt",
+    disposition: "attachment",
+  },
+  "monthly-client-reporting-v2": {
+    file: "monthly-client-reporting-v2.txt",
+    disposition: "attachment",
+  },
+  "monthly-client-reporting-v1": {
+    file: "monthly-client-reporting-v1.txt",
+    disposition: "attachment",
+  },
+  "client-approval-tracker-v2": {
+    file: "client-approval-tracker-v2.csv",
+    disposition: "attachment",
+  },
+  "client-approval-tracker-v1": {
+    file: "client-approval-tracker-v1.csv",
+    disposition: "attachment",
+  },
+  "agency-operations-calculators-v1": {
+    file: "agency-operations-calculators-v1.html",
+    disposition: "inline",
+  },
+  "agency-reporting-cost-calculator-v1": {
+    file: "agency-reporting-cost-calculator-v1.html",
+    disposition: "inline",
+  },
+  "agency-operations-calculator-tests-v1": {
+    file: "agency-operations-calculator-tests-v1.csv",
+    disposition: "attachment",
+  },
+  "agency-reporting-workload-tco-v1": {
+    file: "agency-reporting-workload-tco-v1.csv",
+    disposition: "attachment",
+  },
+  "independent-agency-workflow-test-results-v1": {
+    file: "independent-agency-workflow-test-results-v1.csv",
+    disposition: "attachment",
+  },
+} as const;
+
+type DownloadSlug = keyof typeof downloads;
+
+export const GET: APIRoute = async ({ params, locals }) => {
+  const slug = params.slug as DownloadSlug | undefined;
+  const resource = slug ? downloads[slug] : undefined;
+
+  if (!resource) {
+    return new Response("Not found", { status: 404 });
+  }
+
+  const runtime = (locals as unknown as {
+    runtime?: {
+      env?: {
+        ASSETS?: { fetch: (request: Request) => Promise<Response> };
+      };
+    };
+  }).runtime;
+
+  if (!runtime?.env?.ASSETS) {
+    return new Response("Download storage is unavailable", { status: 503 });
+  }
+
+  const assetUrl = new URL(`/downloads/${resource.file}`, "https://preview-assets.invalid");
+  const assetResponse = await runtime.env.ASSETS.fetch(new Request(assetUrl));
+
+  if (!assetResponse.ok) {
+    return new Response("Download file not found", { status: 404 });
+  }
+
+  const headers = new Headers(assetResponse.headers);
+  headers.set("Content-Disposition", `${resource.disposition}; filename="${resource.file}"`);
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Cache-Control", "public, max-age=3600");
+
+  if (resource.file.endsWith(".html")) {
+    headers.set("Content-Type", "text/html; charset=utf-8");
+    headers.delete("Content-Disposition");
+    headers.set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'");
+  }
+
+  return new Response(assetResponse.body, {
+    status: 200,
+    headers,
+  });
+};

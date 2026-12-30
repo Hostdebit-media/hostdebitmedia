@@ -39,16 +39,21 @@ const sections = {
   },
 };
 
-const published = await getPublishedContent();
-const section = Astro.params.section as keyof typeof sections;
-const config = sections[section];
-const entries = published.filter(({ data }) => {
-  if (section === "templates") {
-    const searchable = [data.content.full_path, data.published_revision.title, data.published_revision.excerpt].join(" ").toLowerCase();
-    return data.content.content_type === "resource-library" || /template|checklist|tracker|calculator|toolkit|worksheet/.test(searchable);
-  }
-  return data.content.full_path.startsWith(config.pathPrefix ?? "/__none__/");
-});
+export async function getStaticPaths() {
+  const published = await getPublishedContent();
+  return Object.entries(sections).map(([section, config]) => {
+    const entries = published.filter(({ data }) => {
+      if (section === "templates") {
+        const searchable = [data.content.full_path, data.published_revision.title, data.published_revision.excerpt].join(" ").toLowerCase();
+        return data.content.content_type === "resource-library" || /template|checklist|tracker|calculator|toolkit|worksheet/.test(searchable);
+      }
+      return data.content.full_path.startsWith(config.pathPrefix ?? "/__none__/");
+    });
+    return { params: { section }, props: { section, config, entries } };
+  });
+}
+
+const { section, config, entries } = Astro.props;
 const groups = config.groups.map((group) => ({
   ...group,
   entries: entries.filter(({ data }) => group.match.test([data.content.full_path, data.published_revision.title, data.published_revision.excerpt].join(" ").toLowerCase())),

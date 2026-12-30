@@ -1,0 +1,99 @@
+---
+import MarkdownIt from "markdown-it";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import approvalSource from "../../../migration/source-templates/client-approval-workflow-tracker.md?raw";
+import intakeSource from "../../../migration/source-templates/client-intake.md?raw";
+import questionnaireSource from "../../../migration/source-templates/client-onboarding-questionnaire.md?raw";
+import onboardingSource from "../../../migration/source-templates/client-onboarding.md?raw";
+import reportingSource from "../../../migration/source-templates/monthly-client-reporting.md?raw";
+
+export const prerender = true;
+
+const markdown = new MarkdownIt({
+  html: false,
+  linkify: false,
+  typographer: false,
+});
+
+const templates = {
+  "client-approval-workflow-tracker": {
+    source: approvalSource,
+    title: "Client Approval Workflow Tracker Template for Agencies",
+    description: "A free client approval CSV tracker: version, approver, decision date and evidence fields, a worked example, review wording and status rules for agencies.",
+  },
+  "client-intake": {
+    source: intakeSource,
+    title: "Client Intake Form Template for Small Agencies",
+    description: "A free client intake form template for small agencies: 10 fields in six groups, the full question set, adaptation notes and a review checklist.",
+  },
+  "client-onboarding-questionnaire": {
+    source: questionnaireSource,
+    title: "Client Onboarding Questionnaire Template (Free Download)",
+    description: "A free client onboarding questionnaire for small agencies: 17 prompts in seven sections, the full question set on the page and adaptation notes.",
+  },
+  "client-onboarding": {
+    source: onboardingSource,
+    title: "Client Onboarding Excel Template With Owners and Deadlines",
+    description: "A free client onboarding Excel template: a seven-column task sheet, 11 pre-written tasks, a filled fictional example, and rules for owners and evidence.",
+  },
+  "monthly-client-reporting": {
+    source: reportingSource,
+    title: "Monthly Client Report Template (Free) + Checklist",
+    description: "Copy a free monthly client report template with 12 checks, a performance table, next steps and a delivery record. Download the TXT file.",
+  },
+} as const;
+
+export async function getStaticPaths() {
+  return Object.entries(templates).map(([slug, template]) => ({
+    params: { slug },
+    props: { template },
+  }));
+}
+
+const { template } = Astro.props;
+const headingStart = template.source.indexOf("\n# ");
+let article = headingStart >= 0 ? template.source.slice(headingStart + 1) : template.source;
+article = article.replace(/\nJump to a section[^\n]*\n[\s\S]*?(?=\n!\[|\n## )/, "\n");
+article = article.replace(/!\[([^\]]*)\]\([^)]+\)/g, "*$1*");
+article = article.replace(/\nOn this page[\s\S]*$/, "");
+article = article.replaceAll("https://hostdebitmedia.com", "");
+const renderedArticle = markdown.render(article);
+const canonical = `https://hostdebitmedia.com/templates/${Astro.params.slug}/`;
+---
+
+<SiteLayout
+  title={template.title}
+  description={template.description}
+  canonical={canonical}
+  robots="noindex, nofollow"
+  ogType="article"
+>
+  <main class="template-shell">
+    <div class="template-container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/templates/">Templates</a>
+      </nav>
+      <article class="template-article">
+        <div class="prose" set:html={renderedArticle} />
+      </article>
+    </div>
+  </main>
+</SiteLayout>
+
+<style>
+.template-shell { min-height: 55vh; padding: 2rem 0 4rem; background: #fff; }
+.template-container { width: min(100% - 48px, 1080px); margin-inline: auto; }
+.breadcrumbs { display: flex; flex-wrap: wrap; gap: .55rem; color: #77838b; font-size: .8rem; }
+.breadcrumbs a { text-decoration: none; }
+.template-article { max-width: 820px; margin: 2.5rem auto 0; }
+.template-article :global(h1) { margin: 0 0 1.5rem; color: var(--color-ink); font-family: var(--font-display); font-size: clamp(2.35rem, 5.4vw, 4.25rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.08; }
+.template-article :global(h2) { margin-top: 2.6rem; }
+.template-article :global(a) { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .template-container { width: min(100% - 32px, 1080px); }
+  .template-article { margin-top: 2rem; }
+  .template-article :global(h1) { font-size: clamp(2.1rem, 10vw, 3rem); }
+}
+</style>

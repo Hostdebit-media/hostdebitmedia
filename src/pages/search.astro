@@ -10,7 +10,7 @@ const searchItems = published.map(({ data }) => ({
   type: data.content.content_type.replaceAll("-", " "),
 })).sort((a,b)=>a.title.localeCompare(b.title));
 ---
-<SiteLayout title="Search Hostdebitmedia" description="Search practical agency software guides, workflows and templates." canonical="https://hostdebitmedia.com/search/" robots="noindex, follow">
+<SiteLayout title="Search Hostdebitmedia" description="Search Hostdebitmedia's published software guides, agency workflows and practical templates." canonical="https://hostdebitmedia.com/search/" robots="noindex, follow">
   <main class="search-page">
     <div class="site-container">
       <header><p class="eyebrow">FIND A RESOURCE</p><h1>Search Hostdebitmedia.</h1><p>Find software guides, workflows and practical resources for small digital agencies.</p></header>

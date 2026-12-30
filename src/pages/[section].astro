@@ -62,8 +62,8 @@ const ungrouped = entries.filter(({ data }) => !groups.some((group) => group.ent
         <p class="eyebrow">{config.eyebrow}</p>
         <h1>{config.title}</h1>
         <p>{config.description}</p>
-        {section === "software" && <p>Our guides distinguish published vendor information from hands-on testing, so you can see what each conclusion is based on. Explore the free <a href="/downloads/agency-operations-toolkit-v2.xlsx">Agency Operations Toolkit (Excel, v2.0)</a> with 18 worksheets for onboarding, reporting, approvals and software decisions.</p>}
-        {section === "workflows" && <p>Free working resource: <a href="/downloads/agency-operations-toolkit-v2.xlsx">Agency Operations Toolkit V2 (Excel)</a> — 18 editable worksheets, including onboarding, reporting, approvals and software decision records.</p>}
+        {section === "software" && <p>Our guides distinguish published vendor information from hands-on testing, so you can see what each conclusion is based on. Explore the free <a href="/downloads/agency-operations-toolkit-v2/">Agency Operations Toolkit (Excel, v2.0)</a> with 18 worksheets for onboarding, reporting, approvals and software decisions.</p>}
+        {section === "workflows" && <p>Free working resource: <a href="/downloads/agency-operations-toolkit-v2/">Agency Operations Toolkit V2 (Excel)</a> — 18 editable worksheets, including onboarding, reporting, approvals and software decision records.</p>}
         <span class="listing-count">{entries.length} published {entries.length === 1 ? "guide" : "guides"}</span>
       </header>
       <nav class="section-jump" aria-label="Jump to a topic">

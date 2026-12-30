@@ -1,0 +1,13 @@
+case_id,model,clients,reports_per_client,assembly_minutes,review_minutes,exception_reports,exception_minutes,maintenance_minutes,setup_minutes,monthly_subscription_cents,hourly_rate_cents,expected_monthly_minutes,expected_annual_cents,monthly_minutes,annual_cents,pass
+assisted_5,assisted,5,1,15,15,1,20,60,180,10000,4800,230,355200,230,355200,1
+automated_5,automated,5,1,5,15,1,20,120,360,18000,4800,240,475200,240,475200,1
+manual_5,manual,5,1,35,15,1,20,30,60,0,4800,300,292800,300,292800,1
+assisted_10,assisted,10,1,15,15,2,20,60,180,10000,4800,400,518400,400,518400,1
+assisted_10_exception_stress,assisted,10,1,15,15,5,20,60,180,10000,4800,460,576000,460,576000,1
+assisted_10_long_review,assisted,10,1,15,30,2,20,60,180,10000,4800,550,662400,550,662400,1
+assisted_10_twice_monthly,assisted,10,2,15,15,4,20,60,180,10000,4800,740,844800,740,844800,1
+automated_10,automated,10,1,5,15,2,20,120,360,18000,4800,360,590400,360,590400,1
+manual_10,manual,10,1,35,15,2,20,30,60,0,4800,570,552000,570,552000,1
+assisted_20,assisted,20,1,15,15,4,20,60,180,10000,4800,740,844800,740,844800,1
+automated_20,automated,20,1,5,15,4,20,120,360,18000,4800,600,820800,600,820800,1
+manual_20,manual,20,1,35,15,4,20,30,60,0,4800,1110,1070400,1110,1070400,1

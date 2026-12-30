@@ -1,0 +1,13 @@
+model,case,inputs,expected,observed,pass
+"profitability","1","{""revenue"":15000,""hours"":240,""rate"":35,""software"":600,""overhead"":2000}","[11000,4000,26.6666666666667]","[11000,4000,26.666666666666668]","true"
+"profitability","2","{""revenue"":0,""hours"":0,""rate"":0,""software"":0,""overhead"":100}","[100,-100,null]","[100,-100,null]","true"
+"profitability","3","{""revenue"":100,""hours"":2,""rate"":100,""software"":0,""overhead"":0}","[200,-100,-100]","[200,-100,-100]","true"
+"onboarding","1","{""clients"":5,""intake"":30,""setup"":90,""review"":60,""rate"":35,""extras"":15}","[3,120,600]","[3,120,600]","true"
+"onboarding","2","{""clients"":0,""intake"":30,""setup"":0,""review"":0,""rate"":60,""extras"":0}","[0.5,30,0]","[0.5,30,0]","true"
+"onboarding","3","{""clients"":3,""intake"":0,""setup"":0,""review"":0,""rate"":0,""extras"":12}","[0,12,36]","[0,12,36]","true"
+"approval","1","{""items"":40,""roundsA"":3,""minutesA"":20,""roundsB"":2,""minutesB"":15,""rate"":35}","[40,20,700]","[40,20,700]","true"
+"approval","2","{""items"":0,""roundsA"":3,""minutesA"":20,""roundsB"":2,""minutesB"":15,""rate"":35}","[0,0,0]","[0,0,0]","true"
+"approval","3","{""items"":10,""roundsA"":1,""minutesA"":6,""roundsB"":2,""minutesB"":6,""rate"":60}","[1,2,-60]","[1,2,-60]","true"
+"subscription","1","{""monthlyA"":100,""addonA"":25,""setupA"":300,""monthlyB"":160,""addonB"":0,""setupB"":50}","[1800,1970,-170]","[1800,1970,-170]","true"
+"subscription","2","{""monthlyA"":0,""addonA"":0,""setupA"":0,""monthlyB"":0,""addonB"":0,""setupB"":0}","[0,0,0]","[0,0,0]","true"
+"subscription","3","{""monthlyA"":100,""addonA"":0,""setupA"":0,""monthlyB"":80,""addonB"":20,""setupB"":0}","[1200,1200,0]","[1200,1200,0]","true"

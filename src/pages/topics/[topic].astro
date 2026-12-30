@@ -1,0 +1,79 @@
+---
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { getPublishedContent } from "../../lib/content";
+
+export const prerender = true;
+
+const topics = {
+  "client-onboarding": {
+    title: "Client onboarding",
+    description: "Guides and workflows for collecting client inputs, setting expectations and getting new agency projects ready to start.",
+    terms: /onboarding|client intake|kickoff|client portal|welcome email/i,
+  },
+  "client-reporting": {
+    title: "Client reporting",
+    description: "Practical guidance on reporting tools, recurring reports, dashboards, data quality and client-facing delivery.",
+    terms: /reporting|dashboard|analytics|report|metrics/i,
+  },
+  "content-approvals": {
+    title: "Content approvals",
+    description: "Processes and tools for review cycles, client feedback, approvals, sign-off and controlled content revisions.",
+    terms: /approval|approvals|sign-off|feedback|content calendar/i,
+  },
+};
+
+export async function getStaticPaths() {
+  const published = await getPublishedContent();
+  return Object.entries(topics).map(([topic, config]) => {
+    const entries = published.filter(({ data }) => config.terms.test([
+      data.content.full_path,
+      data.published_revision.title,
+      data.published_revision.excerpt,
+    ].join(" ")));
+    return { params: { topic }, props: { config, entries } };
+  });
+}
+
+const { config, entries } = Astro.props;
+---
+
+<SiteLayout title={`${config.title} | Hostdebit Media`} description={config.description} canonical={`https://hostdebitmedia.com/topics/${Astro.params.topic}/`} ogType="website">
+  <main class="topic-shell">
+    <div class="site-container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/start-here/">Explore</a><span aria-hidden="true">/</span><span>{config.title}</span></nav>
+      <header class="topic-header">
+        <p class="eyebrow">EXPLORE BY TOPIC</p>
+        <h1>{config.title}</h1>
+        <p>{config.description}</p>
+        <span>{entries.length} related published {entries.length === 1 ? "guide" : "guides"}</span>
+      </header>
+      <div class="topic-list">
+        {entries.map(({ data }) => (
+          <article class="topic-card">
+            <p class="card-kicker">{data.content.content_type.replaceAll("-", " ")}</p>
+            <h2><a href={data.content.full_path}>{data.published_revision.title}</a></h2>
+            <p>{data.published_revision.excerpt}</p>
+            <a class="card-link" href={data.content.full_path}>Read the guide <span aria-hidden="true">↗</span></a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </main>
+</SiteLayout>
+
+<style>
+.topic-shell { min-height: 55vh; padding: 2rem 0 1rem; }
+.breadcrumbs { display: flex; flex-wrap: wrap; gap: .55rem; color: var(--color-muted); font-size: .8rem; }
+.breadcrumbs a { text-decoration: none; }
+.topic-header { max-width: 760px; margin: 3rem auto 2.5rem; }
+.topic-header h1 { margin: .5rem 0 1rem; font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 500; letter-spacing: -.05em; }
+.topic-header > p:not(.eyebrow) { color: var(--color-muted); font-size: 1.1rem; line-height: 1.6; }
+.topic-header > span { color: var(--color-muted); font-size: .8rem; }
+.topic-list { max-width: 900px; margin-inline: auto; }
+.topic-card { display: flex; flex-direction: column; align-items: flex-start; padding: 1.5rem 0; border-top: 1px solid var(--color-line); }
+.card-kicker { margin: 0 0 .5rem; color: var(--color-brand); font-size: .68rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+.topic-card h2 { margin: 0; font-family: var(--font-display); font-size: 1.6rem; font-weight: 500; }
+.topic-card h2 a { text-decoration: none; }
+.topic-card > p:not(.card-kicker) { color: var(--color-muted); }
+.card-link { color: var(--color-brand); font-size: .9rem; font-weight: 700; text-decoration: none; }
+</style>

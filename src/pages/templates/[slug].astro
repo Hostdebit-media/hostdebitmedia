@@ -101,13 +101,14 @@ article = article.replace(/\nOn this page[\s\S]*$/, "");
 article = article.replaceAll("https://hostdebitmedia.com", "");
 const renderedArticle = markdown.render(article);
 const canonical = `https://hostdebitmedia.com/templates/${Astro.params.slug}/`;
+const robots = Astro.url.hostname.endsWith("workers.dev") ? "noindex, nofollow" : "index, follow";
 ---
 
 <SiteLayout
   title={template.title}
   description={template.description}
   canonical={canonical}
-  robots="noindex, nofollow"
+  robots={robots}
   ogType="article"
 >
   <main class="template-shell">

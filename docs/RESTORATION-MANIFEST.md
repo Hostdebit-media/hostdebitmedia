@@ -46,7 +46,7 @@ L'inventaire R2 complet a maintenant été relu en lecture seule (78 objets). Le
 
 | Route | Action | État |
 |---|---|---|
-| `/rss.xml` | Reconstituer un flux RSS valide à partir des contenus publiés, avec URL canoniques de production, dates et titres réels. Vérifier les champs et le comportement du flux d'origine. | À faire |
+| `/rss.xml` | Endpoint Astro RSS 2.0 ajouté à partir des contenus publiés, avec URL canoniques, titres, extraits et dates source. Validation HTTP/XML après déploiement encore requise. | Implémenté, test runtime à faire |
 
 ## 2. Inventaire des ressources R2
 
@@ -121,7 +121,7 @@ La page d'accueil doit notamment retrouver le H1 observé en production : « Sof
 - [ ] Aucune URL historique manquante sans décision documentée (restauration ou redirection justifiée).
 - [ ] Les 15 routes de téléchargement répondent avec le bon statut, le bon type MIME et les octets attendus (validation runtime en attente).
 - [x] Les 5 pages de templates sont reconstruites à partir des captures Markdown originales ; validation visuelle et des liens encore à faire.
-- [ ] `/rss.xml` est valide et expose les contenus publiés attendus.
+- [ ] `/rss.xml` répond en HTTP et son XML est valide ; contenu et dates comparés au flux de production.
 - [ ] Les 49 ressources éditoriales ont été mappées ; toutes les ressources réellement utilisées sont disponibles sur Preview.
 - [ ] Les pages institutionnelles et archives ont retrouvé leur contenu original.
 - [ ] La page d'accueil a été comparée visuellement à la production sur desktop et mobile.
@@ -132,4 +132,4 @@ La page d'accueil doit notamment retrouver le H1 observé en production : « Sof
 
 ## 6. État
 
-Restauration initiale engagée : 15 fichiers R2 copiés dans le dépôt, cinq pages de templates extraites et routées, endpoint de téléchargement ajouté, sitemap mis à jour. Le build Astro a réussi après correction du scope de `getStaticPaths`; déploiement Preview et tests HTTP des routes à confirmer. Les 49 ressources éditoriales restent à restaurer. Aucune donnée ni configuration de production n'a été modifiée.
+Restauration initiale engagée : 15 fichiers R2 copiés dans le dépôt, cinq pages de templates extraites et routées, endpoint de téléchargement ajouté, sitemap mis à jour et endpoint RSS 2.0 implémenté à partir des snapshots publiés. Le commit de correction des templates et son déploiement Preview ont réussi. Une route template a été testée en HTTP 200 ; les autres tests Browser Rendering sont partiellement bloqués par la limitation de débit. Les 15 téléchargements et les calculateurs HTML restent à valider en HTTP réel. Les liens des templates révèlent des références vers 3 couvertures sous `/editorial/` qui ne sont pas encore restaurées. Les 49 ressources éditoriales restent à inventorier et à restaurer. Aucune donnée ni configuration de production n'a été modifiée.

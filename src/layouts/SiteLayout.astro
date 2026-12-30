@@ -24,7 +24,7 @@ const {
   twitterCard = "summary",
 } = Astro.props;
 const absoluteCanonical = canonical || (Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined);
-const effectiveRobots = Astro.url.hostname.endsWith(".workers.dev") ? "noindex, nofollow" : robots;
+const effectiveRobots = import.meta.env.PUBLIC_ROBOTS || robots;
 ---
 <!doctype html>
 <html lang="en">

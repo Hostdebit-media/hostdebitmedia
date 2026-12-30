@@ -15,7 +15,6 @@ concurrency:
 
 jobs:
   deploy-preview:
-    if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -35,4 +34,8 @@ jobs:
       - name: Build preview application
         run: npm run build
       - name: Deploy isolated preview Worker
+        if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
         run: npx wrangler deploy --config wrangler.jsonc
+      - name: Explain missing Cloudflare credential
+        if: ${{ env.CLOUDFLARE_API_TOKEN == '' }}
+        run: echo 'Preview build passed, but deployment was skipped because CLOUDFLARE_API_TOKEN is not configured.'

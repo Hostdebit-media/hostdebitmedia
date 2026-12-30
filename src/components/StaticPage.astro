@@ -1,0 +1,41 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  eyebrow?: string;
+  robots?: string;
+}
+const { title, description, eyebrow = "THE AGENCY FIELD GUIDE", robots = "index, follow" } = Astro.props;
+const canonical = `https://hostdebitmedia.com${Astro.url.pathname.endsWith("/") ? Astro.url.pathname : Astro.url.pathname + "/"}`;
+---
+<SiteLayout title={title} description={description} canonical={canonical} robots={robots}>
+  <main class="static-page">
+    <div class="site-container">
+      <header class="static-page-header">
+        <p class="eyebrow">{eyebrow}</p>
+        <h1>{title}</h1>
+        <p class="static-page-deck">{description}</p>
+      </header>
+      <div class="static-page-content"><slot /></div>
+    </div>
+  </main>
+</SiteLayout>
+<style>
+.static-page { min-height: 55vh; padding: 3.5rem 0 5rem; }
+.static-page-header { max-width: 780px; margin: 0 auto 2.5rem; }
+.static-page-header h1 { margin: .55rem 0 1rem; font-family: var(--font-display); font-size: clamp(2.6rem, 5.5vw, 4.25rem); font-weight: 500; letter-spacing: -.05em; line-height: 1.05; }
+.static-page-deck { max-width: 680px; color: var(--color-muted); font-size: 1.15rem; line-height: 1.65; }
+.static-page-content { max-width: 780px; margin-inline: auto; color: var(--color-text); line-height: 1.75; }
+.static-page-content :global(h2) { margin: 2.2rem 0 .7rem; font-family: var(--font-display); font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 500; letter-spacing: -.025em; line-height: 1.2; }
+.static-page-content :global(h3) { margin: 1.5rem 0 .5rem; font-size: 1.1rem; font-weight: 700; }
+.static-page-content :global(p), .static-page-content :global(li) { color: var(--color-muted); font-size: 1rem; }
+.static-page-content :global(a) { color: var(--color-brand); text-underline-offset: .18em; }
+.static-page-content :global(ul), .static-page-content :global(ol) { padding-left: 1.4rem; }
+.static-page-content :global(.static-callout) { margin: 1.5rem 0; padding: 1.25rem 1.4rem; border: 1px solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-surface); }
+.static-page-content :global(.static-callout p:last-child) { margin-bottom: 0; }
+.static-page-content :global(.static-actions) { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0; }
+.static-page-content :global(.static-link) { display: inline-flex; align-items: center; min-height: 44px; padding: .65rem 1rem; border: 1px solid var(--color-line); border-radius: var(--radius-sm); font-weight: 650; text-decoration: none; }
+@media (max-width: 760px) { .static-page { padding-top: 2.5rem; } }
+</style>

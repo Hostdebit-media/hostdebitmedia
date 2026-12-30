@@ -12,11 +12,11 @@ Stockage source observé : bucket R2 `hdmedia-media-production` (inventaire en l
 
 | Route historique | Source attendue | Action | État |
 |---|---|---|---|
-| `/templates/client-approval-workflow-tracker/` | Contenu original de production + ressources associées | Restaurer le HTML/contenu, SEO et liens de téléchargement | À faire |
-| `/templates/client-intake/` | Contenu original de production + ressources associées | Restaurer le HTML/contenu, SEO et liens de téléchargement | À faire |
-| `/templates/client-onboarding-questionnaire/` | Contenu original de production + ressources associées | Restaurer le HTML/contenu, SEO et liens de téléchargement | À faire |
-| `/templates/client-onboarding/` | Contenu original de production + ressources associées | Restaurer le HTML/contenu, SEO et liens de téléchargement | À faire |
-| `/templates/monthly-client-reporting/` | Contenu original de production + ressources associées | Restaurer le HTML/contenu, SEO et liens de téléchargement | À faire |
+| `/templates/client-approval-workflow-tracker/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | Implémenté, tests runtime à faire |
+| `/templates/client-intake/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | Implémenté, tests runtime à faire |
+| `/templates/client-onboarding-questionnaire/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | Implémenté, tests runtime à faire |
+| `/templates/client-onboarding/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | Implémenté, tests runtime à faire |
+| `/templates/monthly-client-reporting/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | Implémenté, tests runtime à faire |
 
 ### 1.2 Routes de téléchargement
 
@@ -24,8 +24,8 @@ L'inventaire R2 complet a maintenant été relu en lecture seule (78 objets). Le
 
 | Route historique | Clé R2 candidate | Vérification requise |
 |---|---|---|
-| `/downloads/agency-operations-toolkit-v2/` | `downloads/agency-operations-toolkit-v2.xlsx` | Confirmer clé, taille, MIME et checksum |
-| `/downloads/client-intake-form-v2/` | `downloads/client-intake-form-template-v2.txt` ou `downloads/digital-agency-client-intake-form-v2.txt` | Identifier extension et clé exacte |
+| `/downloads/agency-operations-toolkit-v2/` | `downloads/agency-operations-toolkit-v2.xlsx` | Fichier copié ; vérifier le comportement HTTP et le checksum après déploiement |
+| `/downloads/client-intake-form-v2/` | `downloads/client-intake-form-template-v2.txt` ou `downloads/digital-agency-client-intake-form-v2.txt` | Fichier copié ; lien source confirmé par la page originale |
 | `/downloads/client-onboarding-questionnaire-v2/` | `downloads/client-onboarding-questionnaire-v2.txt` | Identifier extension et clé exacte |
 | `/downloads/onboarding-checklist-v1/` | `downloads/onboarding-v1-1.xlsx` (candidat à confirmer) | Identifier extension et clé exacte |
 | `/downloads/client-intake-form-v1/` | `downloads/digital-agency-client-intake-v1.txt` ou `downloads/client-intake-v1.txt` | Identifier extension et clé exacte |
@@ -34,10 +34,10 @@ L'inventaire R2 complet a maintenant été relu en lecture seule (78 objets). Le
 | `/downloads/monthly-client-reporting-v1/` | `downloads/monthly-client-reporting-v1.txt` | Identifier extension et clé exacte |
 | `/downloads/client-approval-tracker-v2/` | `downloads/client-approval-tracker-v2.csv` | Identifier extension et clé exacte |
 | `/downloads/client-approval-tracker-v1/` | `downloads/client-approval-tracker-v1.csv` | Identifier extension et clé exacte |
-| `/downloads/agency-operations-calculators-v1/` | `downloads/agency-operations-calculators-v1.html` | Confirmer clé et comportement attendu |
+| `/downloads/agency-operations-calculators-v1/` | `downloads/agency-operations-calculators-v1.html` | Fichier copié ; vérifier le rendu interactif et les dépendances |
 | `/downloads/agency-reporting-cost-calculator-v1/` | `downloads/agency-reporting-cost-calculator-v1.html` | Confirmer clé et comportement attendu |
 | `/downloads/agency-operations-calculator-tests-v1/` | `downloads/agency-operations-calculator-tests-v1.csv` | Identifier extension et clé exacte |
-| `/downloads/agency-reporting-workload-tco-v1/` | `downloads/hostdebitmedia-reporting-workload-tco-v1.csv` | Confirmer clé, MIME et checksum |
+| `/downloads/agency-reporting-workload-tco-v1/` | `downloads/hostdebitmedia-reporting-workload-tco-v1.csv` | Fichier copié ; vérifier le comportement HTTP et le checksum après déploiement |
 | `/downloads/independent-agency-workflow-test-results-v1/` | `downloads/independent-agency-workflow-test-results-v1.csv` | Identifier extension et clé exacte |
 
 **Important :** les fichiers HTML peuvent être des outils interactifs et non de simples pièces jointes. Il faut inspecter leur contenu, leurs dépendances et leur comportement avant de choisir entre page HTML dédiée et téléchargement.
@@ -54,7 +54,7 @@ L'inventaire R2 complet a maintenant été relu en lecture seule (78 objets). Le
 
 ### 2.1 Téléchargements
 
-Clés exactes confirmées dans l'inventaire complet en lecture seule (29 objets au total) :
+Clés exactes confirmées dans l'inventaire complet en lecture seule (29 objets au total). Les 15 ressources liées aux routes manquantes ont été copiées dans `public/downloads/` :
 
 - `downloads/agency-operations-toolkit-v2.xlsx`
 - `downloads/agency-reporting-workload-tco-v1.csv`
@@ -80,6 +80,8 @@ Les 49 objets sous `editorial/` doivent être inventoriés avec au minimum :
 Créer ensuite une table de correspondance stable entre les références d'images des pages et les fichiers copiés dans le dépôt. Ne pas remplacer une image par une image générique.
 
 ## 3. Contenus originaux à rétablir
+
+Les cinq pages de templates ont été extraites du crawl de production, archivées sans réécriture dans `migration/source-templates/` et intégrées à la route Astro `src/pages/templates/[slug].astro`. Le rendu désactive le HTML brut dans Markdown et réécrit les liens absolus du domaine en liens internes. Les images d'origine ne sont pas encore restaurées ; les références d'image ont été remplacées par leur texte alternatif pour éviter les images cassées.
 
 La comparaison production/Preview a révélé des réductions de contenu importantes. Les pages suivantes doivent être réconciliées avec leur source originale, sans réécriture éditoriale arbitraire :
 
@@ -111,10 +113,14 @@ La page d'accueil doit notamment retrouver le H1 observé en production : « Sof
 
 ## 5. Critères de clôture
 
+- [x] Inventaire des 78 objets R2 effectué en lecture seule.
+- [x] Les 15 fichiers de téléchargement correspondants ont été copiés dans `public/downloads/`.
+- [x] Les cinq sources originales de templates ont été archivées et leurs routes Astro ajoutées.
+- [x] Les cinq routes de templates ajoutées au sitemap.
 - [ ] 81 URL historiques inventoriées et comparées au Preview.
 - [ ] Aucune URL historique manquante sans décision documentée (restauration ou redirection justifiée).
-- [ ] Les 15 routes de téléchargement répondent avec le bon statut, le bon type MIME et les octets attendus.
-- [ ] Les 5 pages de templates reprennent leur contenu original.
+- [ ] Les 15 routes de téléchargement répondent avec le bon statut, le bon type MIME et les octets attendus (validation runtime en attente).
+- [x] Les 5 pages de templates sont reconstruites à partir des captures Markdown originales ; validation visuelle et des liens encore à faire.
 - [ ] `/rss.xml` est valide et expose les contenus publiés attendus.
 - [ ] Les 49 ressources éditoriales ont été mappées ; toutes les ressources réellement utilisées sont disponibles sur Preview.
 - [ ] Les pages institutionnelles et archives ont retrouvé leur contenu original.
@@ -126,4 +132,4 @@ La page d'accueil doit notamment retrouver le H1 observé en production : « Sof
 
 ## 6. État
 
-Manifeste créé et enrichi avec l'inventaire R2 complet (78 clés : 29 téléchargements et 49 ressources éditoriales). Les correspondances route → objet restent à confirmer en comparant les liens des pages de production. Aucune donnée ni configuration de production n'a été modifiée.
+Restauration initiale engagée : 15 fichiers R2 copiés dans le dépôt, cinq pages de templates extraites et routées, endpoint de téléchargement ajouté, sitemap mis à jour. Le build Astro a réussi après correction du scope de `getStaticPaths`; déploiement Preview et tests HTTP des routes à confirmer. Les 49 ressources éditoriales restent à restaurer. Aucune donnée ni configuration de production n'a été modifiée.

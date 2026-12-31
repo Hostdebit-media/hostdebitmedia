@@ -30,6 +30,20 @@ For each published entry, the source snapshot preserves: `id`, `full_path`, `con
 
 **Export status:** all 43 published revisions were read from D1 and committed as individual JSON source snapshots under [`migration/source-content/`](../migration/source-content/). The directory currently contains 43 records (~1.44 MB). A sample file was read back from GitHub and its Markdown/HTML lengths and SEO object were verified. This verifies repository presence and a sample read-back, not a full independent checksum comparison or a restorable D1 backup.
 
+### Migration-side content taxonomy decision (2026-12-31)
+
+The five legacy `unclassified` records now receive explicit display/listing types through `getEffectiveContentType()` in `src/lib/content.ts`. The immutable D1 source snapshots are unchanged.
+
+| Public path | Source type | Migration-side type |
+|---|---|---|
+| `/software/planable-vs-recurpost/` | unclassified | commercial-guide |
+| `/workflows/client-onboarding-email-template/` | unclassified | workflow-guide |
+| `/workflows/client-sign-off-template/` | unclassified | workflow-guide |
+| `/workflows/client-welcome-packet-template/` | unclassified | workflow-guide |
+| `/workflows/website-content-checklist-template/` | unclassified | workflow-guide |
+
+Expected public taxonomy after overrides: 19 commercial guides, 22 workflow guides, and 2 resource-library entries (43 total). This classification is a presentation/migration mapping, not a write-back to Production D1.
+
 ## Media and image review status
 
 Observed media records: 48.

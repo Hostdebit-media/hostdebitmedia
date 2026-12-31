@@ -29,6 +29,17 @@
 - The additional editorial object is `editorial/a19399b0-5971-40d6-abcb-1d53f25d7171/fallback.webp`.
 - The Content Snare media row points to the `original` object and its fallback key is present in D1, but the object itself has no review record. Keep this asset on hold pending visual/provenance review.
 
+### Preview verification completed (2026-12-31)
+
+- Re-copied all 29 download objects to Preview using their exact original D1/R2 keys; Preview contains exactly 29 objects under `downloads/`.
+- SHA-256 comparison of production source bytes and Preview target bytes: 29/29 identical; no mismatches.
+- All 29 public download routes passed live Preview HTTP checks: HTTP 200, expected MIME, original download filename, `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`, and expected byte count.
+- All three XLSX payloads passed ZIP signature checks.
+- Two static HTML files that shadowed the secured download handler were removed from `public/downloads/`; their original payloads remain in Preview R2 and are served as attachments.
+- Automated same-origin crawl: 94 routes visited, zero broken routes.
+- Validation and Preview deployment succeeded on commit `ac904f360b38cbf7194324c2f2f579bf66ecb7ef`.
+- Preview-only cleanup removed eight obsolete duplicate download keys; the production bucket was not modified.
+
 ### Preview copy completed (2026-12-30)
 
 - Created a separate R2 bucket `hdmedia-media-preview` in WEUR. The Preview Worker uses the `MEDIA` binding to this bucket; it has no binding to the production R2 bucket.
@@ -141,8 +152,8 @@ These are proposals only; the source D1 records were not modified.
 - [ ] Generate a full 48-row media manifest including unreferenced media records; distinguish current published references from unused/orphaned assets.
 - [x] Copy the 37 approved images referenced by published revisions to isolated Preview R2; verify 37/37 source/target ETags and byte counts.
 - [ ] Reconcile the five unreferenced media records and the additional fallback object before deciding whether they belong in the public rebuild.
-- [ ] Validate all 29 downloads by file signature/content parsing, not just object existence or size.
-- [ ] Test all download links from their landing pages, preserving filenames and versions.
+- [x] Verify all 29 download payloads byte-for-byte against Production using SHA-256; validate all three XLSX ZIP signatures and all HTTP response headers. Semantic review of CSV/HTML/TXT content remains a separate editorial check.
+- [x] Test all 29 public download routes and crawl 94 Preview routes; all download filenames, versions, MIME values and response headers match the migration manifest.
 - [ ] Apply validated MIME and Content-Disposition headers in the rebuilt download route.
 - [ ] Confirm all original public URLs and download routes remain compatible.
 - [ ] Keep all changes in the new repository/preview until explicit production approval.

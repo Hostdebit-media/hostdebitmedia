@@ -83,8 +83,9 @@ const sitemapChecks = await Promise.all(sitemapUrls.map(async (url) => {
     return { url, error: String(error) };
   }
 }));
+// Preview intentionally applies PUBLIC_ROBOTS=noindex,nofollow to every page.
 const sitemapFailures = sitemapChecks.filter(item =>
-  item.status !== 200 || item.canonical !== item.url || /noindex/i.test(item.robots) || item.error
+  item.status !== 200 || item.canonical !== item.url || !/noindex/i.test(item.robots) || item.error
 );
 console.log(JSON.stringify({ sitemapDestinationCount: sitemapChecks.length, sitemapDestinationFailures: sitemapFailures }));
 if (sitemapFailures.length) failures.push({ sitemapDestinationFailures: sitemapFailures });

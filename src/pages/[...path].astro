@@ -86,7 +86,7 @@ const dateFormat: Intl.DateTimeFormatOptions = {
 
       <article>
         <header class="article-header">
-          <p class="eyebrow">{content.content_type.replaceAll("-", " ")}</p>
+          <p class="eyebrow">{getEffectiveContentType(content).replaceAll("-", " ")}</p>
           <h1>{revision.title}</h1>
           {revision.excerpt && <p class="article-excerpt">{revision.excerpt}</p>}
           <div class="article-meta">

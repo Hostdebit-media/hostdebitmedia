@@ -84,6 +84,20 @@ Before final inclusion in the public rebuild:
 
 Do not change production review records to satisfy this gate.
 
+## 3.1 Release disposition (2026-12-31)
+
+**Decision for this reconstruction release: omit all six unapproved/unreviewed page images and the five unreferenced media records plus the unreviewed fallback object.**
+
+- The six page references remain excluded from the Preview R2 bucket; their pages must not depend on those assets for successful rendering or SEO metadata.
+- The five pending review records are not promoted to approved. No ownership or licence conclusion is inferred from their metadata.
+- The Content Snare image with no review record and its fallback remain excluded.
+- The five media records not referenced by the 43 published revisions remain excluded as unused migration inventory.
+- The unreviewed fallback object remains excluded.
+- No Production D1 review state or Production R2 object is changed.
+- Reconsider an asset only in a later content release after visual relevance and usage rights are independently established.
+
+This is an explicit **omit-from-release** disposition, not an approval. The current rebuild is not blocked on these excluded assets.
+
 ## 4. Download manifest
 
 All 29 download records have a matching R2 object and a non-null `published_at` value.

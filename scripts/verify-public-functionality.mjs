@@ -14,7 +14,7 @@ async function checkPage(path, expected, forbidden = []) {
 
 const home = await checkPage("/", ["Hostdebit Media — The Agency Field Guide", "Follow the RSS feed"], ["Explore the newsletter ↗"]);
 const contact = await checkPage("/contact/", ["mailto:contact@hostdebitmedia.com", "Editorial corrections"], ["<form", "action=\"/api/contact"]);
-if (/<form\\b/i.test(contact)) failures.push({ path: "/contact/", error: "Contact page must remain explicitly email-based; no inactive form may be presented." });
+if (contact.toLowerCase().includes("<form")) failures.push({ path: "/contact/", error: "Contact page must remain explicitly email-based; no inactive form may be presented." });
 await checkPage("/start-here/", ["Better systems. Better client work.", "Agency Operations Toolkit", "Follow the RSS feed"], ["Get the newsletter"]);
 await checkPage("/software/", ["Software comparisons for small agencies."]);
 await checkPage("/workflows/", ["Agency workflows for better client work."]);

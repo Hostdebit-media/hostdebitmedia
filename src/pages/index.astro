@@ -1,13 +1,13 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
-import { getPublishedContent } from "../lib/content";
+import { getEffectiveContentType, getPublishedContent } from "../lib/content";
 
 export const prerender = true;
 
 const published = await getPublishedContent();
-const workflows = published.filter(({ data }) => data.content.content_type === "workflow-guide");
-const software = published.filter(({ data }) => data.content.content_type === "commercial-guide");
-const resources = published.filter(({ data }) => data.content.content_type === "resource-library");
+const workflows = published.filter(({ data }) => getEffectiveContentType(data.content) === "workflow-guide");
+const software = published.filter(({ data }) => getEffectiveContentType(data.content) === "commercial-guide");
+const resources = published.filter(({ data }) => getEffectiveContentType(data.content) === "resource-library");
 const recent = [...published].sort((a, b) => {
   const dateA = a.data.content.public_modified_at || a.data.content.published_at || a.data.published_revision.created_at;
   const dateB = b.data.content.public_modified_at || b.data.content.published_at || b.data.published_revision.created_at;

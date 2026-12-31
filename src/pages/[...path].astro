@@ -46,6 +46,18 @@ const robots = seo.robots_directive?.trim()
   ].join(", ");
 
 const renderedMarkdown = markdown.render(revision.body_markdown);
+const coverImageUrl = coverImage
+  ? new URL(coverImage, Astro.site ?? "https://hostdebitmedia.com").toString()
+  : undefined;
+let structuredDataJson: string | undefined;
+if (seo.schema_json?.trim()) {
+  try {
+    const parsedSchema: unknown = JSON.parse(seo.schema_json);
+    structuredDataJson = JSON.stringify(parsedSchema).replaceAll("<", "\\u003c");
+  } catch {
+    // Invalid source JSON-LD is omitted rather than emitted into the page.
+  }
+}
 const publishedDate = content.published_at
   ? new Date(content.published_at)
   : null;
@@ -75,7 +87,9 @@ const dateFormat: Intl.DateTimeFormatOptions = {
   ogTitle={seo.og_title?.trim() || pageTitle}
   ogDescription={seo.og_description?.trim() || description}
   twitterCard={seo.twitter_card?.trim() || "summary"}
+  ogImage={coverImageUrl}
 >
+  {structuredDataJson && <script type="application/ld+json" set:html={structuredDataJson} /> }
   <main class="article-shell">
     <div class="article-container">
       <nav class="breadcrumbs" aria-label="Breadcrumb">

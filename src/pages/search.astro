@@ -21,45 +21,8 @@ const searchItems = published.map(({ data }) => ({
     </div>
   </main>
 </SiteLayout>
-<script is:inline define:vars={{ searchItems }}>
-  const input = document.getElementById("site-search");
-  const results = document.getElementById("search-results");
-  const status = document.getElementById("search-status");
-  const render = () => {
-    const query = (input?.value || "").trim().toLowerCase();
-    const terms = query.split(/\s+/).filter(Boolean);
-    const matches = searchItems.filter((item) => {
-      const haystack = (item.title + " " + item.excerpt + " " + item.type + " " + item.path).toLowerCase();
-      return terms.every((term) => haystack.includes(term));
-    }).slice(0, 30);
-    results.replaceChildren();
-    status.textContent = query ? matches.length + " matching resources" : searchItems.length + " published resources available.";
-    if (query && matches.length === 0) {
-      const empty = document.createElement("p");
-      empty.textContent = "No matching resources. Try a broader search term.";
-      results.append(empty);
-      return;
-    }
-    for (const item of matches) {
-      const article = document.createElement("article");
-      article.className = "search-result";
-      const kicker = document.createElement("p");
-      kicker.className = "search-kicker";
-      kicker.textContent = item.type;
-      const heading = document.createElement("h2");
-      const link = document.createElement("a");
-      link.href = item.path;
-      link.textContent = item.title;
-      heading.append(link);
-      const excerpt = document.createElement("p");
-      excerpt.textContent = item.excerpt;
-      article.append(kicker, heading, excerpt);
-      results.append(article);
-    }
-  };
-  input?.addEventListener("input", render);
-  render();
-</script>
+  <script id="search-data" type="application/json" set:html={JSON.stringify(searchItems).replaceAll("<", "\\u003c")}></script>
+  <script is:inline src="/search.js" defer></script>
 <style>
 .search-page { min-height: 60vh; padding: 3.5rem 0 5rem; }
 .search-page header { max-width: 760px; margin: 0 auto 2rem; }

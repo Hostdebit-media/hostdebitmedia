@@ -22,6 +22,11 @@ export async function getStaticPaths() {
       related: [
         { title: "Client reporting", href: "/topics/client-reporting/" },
         { title: "Content approvals", href: "/topics/content-approvals/" }
+      ],
+      resources: [
+        { title: "Excel onboarding toolkit", href: "/downloads/agency-operations-toolkit-v2/" },
+        { title: "Intake form V2", href: "/downloads/client-intake-form-v2/" },
+        { title: "Questionnaire V2", href: "/downloads/client-onboarding-questionnaire-v2/" }
       ]
     },
     "client-reporting": {
@@ -40,6 +45,10 @@ export async function getStaticPaths() {
       related: [
         { title: "Client onboarding", href: "/topics/client-onboarding/" },
         { title: "Content approvals", href: "/topics/content-approvals/" }
+      ],
+      resources: [
+        { title: "Excel reconciliation toolkit", href: "/downloads/agency-operations-toolkit-v2/" },
+        { title: "Reporting checklist V2", href: "/downloads/monthly-client-reporting-v2/" }
       ]
     },
     "content-approvals": {
@@ -58,6 +67,10 @@ export async function getStaticPaths() {
       related: [
         { title: "Client onboarding", href: "/topics/client-onboarding/" },
         { title: "Client reporting", href: "/topics/client-reporting/" }
+      ],
+      resources: [
+        { title: "Excel approvals toolkit", href: "/downloads/agency-operations-toolkit-v2/" },
+        { title: "Approval tracker V2", href: "/downloads/client-approval-tracker-v2/" }
       ]
     }
   };
@@ -100,6 +113,13 @@ const featured = entries[0];
           <a href="/templates/">Find templates</a>
         </nav>
       </header>
+
+      <section class="updated-resources" aria-labelledby="updated-resources-title">
+        <h2 id="updated-resources-title">Updated resources (V2)</h2>
+        <ul>
+          {config.resources.map((resource) => <li><a href={resource.href}>{resource.title} ↓</a></li>)}
+        </ul>
+      </section>
 
       <section class="short-answer">
         <p class="eyebrow">THE SHORT ANSWER</p>
@@ -177,6 +197,10 @@ const featured = entries[0];
 .button-primary { border-color:var(--color-brand); background:var(--color-brand); color:white; }
 .topic-actions { display:flex; flex-wrap:wrap; gap:1rem; padding:1rem 0; border-top:1px solid var(--color-line); border-bottom:1px solid var(--color-line); }
 .topic-actions a,.related-links a { color:var(--color-brand); font-size:.9rem; font-weight:650; }
+.updated-resources { max-width:1000px; margin:2rem auto 0; padding:1.25rem 0; border-top:1px solid var(--color-line); border-bottom:1px solid var(--color-line); }
+.updated-resources h2 { margin:0 0 .8rem; font-family:var(--font-display); font-size:1.2rem; font-weight:600; }
+.updated-resources ul { display:flex; flex-wrap:wrap; gap:.75rem 1.5rem; margin:0; padding:0; list-style:none; }
+.updated-resources a { color:var(--color-brand); font-weight:650; }
 .short-answer { max-width:850px; margin:3rem auto; padding:1.75rem; border:1px solid var(--color-line); border-radius:var(--radius-sm); background:var(--color-surface); }
 .short-answer h2,.section-heading h2,.related-section h2,.closing-callout h2 { margin:.4rem 0 .8rem; font-family:var(--font-display); font-size:clamp(1.7rem,3vw,2.25rem); font-weight:500; letter-spacing:-.03em; }
 .short-answer p:not(.eyebrow),.section-heading > p:not(.eyebrow),.decision-card p,.related-section p,.closing-callout p { color:var(--color-muted); line-height:1.7; }

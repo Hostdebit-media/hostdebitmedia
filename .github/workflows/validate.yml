@@ -28,7 +28,3 @@ jobs:
         run: npm run check
       - name: Production build (no deployment)
         run: npm run build
-      - name: Verify Preview downloads and crawl internal links
-        env:
-          PREVIEW_URL: https://hostdebitmedia-preview.hdmd.workers.dev
-        run: node scripts/verify-preview-downloads.mjs

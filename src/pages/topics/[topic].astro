@@ -4,29 +4,71 @@ import { getEffectiveContentType, getPublishedContent } from "../../lib/content"
 
 export const prerender = true;
 
-
-
 export async function getStaticPaths() {
   const topics = {
     "client-onboarding": {
-      title: "Client onboarding",
-      description: "Guides and workflows for collecting client inputs, setting expectations and getting new agency projects ready to start.",
-      terms: /onboarding|client intake|kickoff|client portal|welcome email/i,
+      title: "Client onboarding.",
+      description: "For the people turning a signed agreement into a well-run project. Practical guides for intake, handoffs and the first milestones.",
+      eyebrow: "THE AGENCY FIELD GUIDE · 01 / START WELL",
+      shortTitle: "What is client onboarding?",
+      shortAnswer: "Client onboarding is the set of steps between a signed agreement and a project that can run without you. It collects what the work needs, confirms who decides what, and sets the first milestone.",
+      detail: "For a small agency that usually means an intake form, a questionnaire, a checklist with named owners, access requests and a kickoff agenda. Done well, onboarding answers most of the client's early questions before they become emails.",
+      pathIntro: "This hub runs in order: the learning path, the essential guides, the software decision and the templates that make each step reusable. Start with the checklist if you need one page today; follow the path if you are building the process from scratch.",
+      decisions: [
+        { title: "Collect the brief", description: "Use the post-contract questionnaire to identify required information and approvers." },
+        { title: "Confirm readiness", description: "Record owners, evidence and blocked work in the checklist." },
+        { title: "Choose tools", description: "Evaluate software after defining the collection and kickoff process." }
+      ],
+      related: [
+        { title: "Client reporting", href: "/topics/client-reporting/" },
+        { title: "Content approvals", href: "/topics/content-approvals/" }
+      ]
     },
     "client-reporting": {
-      title: "Client reporting",
-      description: "Practical guidance on reporting tools, recurring reports, dashboards, data quality and client-facing delivery.",
-      terms: /reporting|dashboard|analytics|report\b|metrics/i,
+      title: "Client reporting for small agencies.",
+      description: "For teams who want reports to support better conversations. Guidance on sources, context and next steps.",
+      eyebrow: "THE AGENCY FIELD GUIDE · 02 / SHOW PROGRESS",
+      shortTitle: "What is client reporting?",
+      shortAnswer: "Client reporting is the recurring process of turning campaign and delivery data into a report a client can act on. It covers what you measure, how you check it, what the numbers mean and what happens next.",
+      detail: "In a small agency the hard part is rarely the dashboard. It is agreeing the data contract, writing commentary that says something, and keeping the same cadence every month so the client can plan around it.",
+      pathIntro: "This hub starts with the workflow, then the writing step, automation and the tools that support them. Each page links back to the process it serves.",
+      decisions: [
+        { title: "Agree the reporting process", description: "Define sources, reconciliation, owners and the monthly delivery decision." },
+        { title: "Select reporting software", description: "Compare delivery models and mandatory requirements before comparing prices." },
+        { title: "Automate recurring delivery", description: "Automate only the repeatable steps after the report contract is agreed." }
+      ],
+      related: [
+        { title: "Client onboarding", href: "/topics/client-onboarding/" },
+        { title: "Content approvals", href: "/topics/content-approvals/" }
+      ]
     },
     "content-approvals": {
-      title: "Content approvals",
-      description: "Processes and tools for review cycles, client feedback, approvals, sign-off and controlled content revisions.",
-      terms: /approval|approvals|sign-off|feedback|content calendar/i,
-    },
+      title: "Content approvals.",
+      description: "For teams navigating feedback and final sign-off. Make the next decision clear and keep the right version moving.",
+      eyebrow: "THE AGENCY FIELD GUIDE · 03 / KEEP MOVING",
+      shortTitle: "What are content approvals?",
+      shortAnswer: "Content approvals are the steps that turn a draft into a version the client has explicitly accepted. They define who approves, which version was reviewed, what counts as a change and what silence means.",
+      detail: "Most approval problems are not design problems. They come from unclear approvers, feedback arriving in several channels and no written record of the decision. The workflow below closes those three gaps.",
+      pathIntro: "This hub covers the approval process, the brief that starts it, how to handle feedback and the tools that keep versions straight.",
+      decisions: [
+        { title: "Design the approval workflow", description: "Assign decision rights, version rules and release evidence." },
+        { title: "Consolidate client feedback", description: "Agree one review process before buying another tool." },
+        { title: "Compare approval platforms", description: "Use the agreed review process to evaluate permissions and version tracking." }
+      ],
+      related: [
+        { title: "Client onboarding", href: "/topics/client-onboarding/" },
+        { title: "Client reporting", href: "/topics/client-reporting/" }
+      ]
+    }
   };
   const published = await getPublishedContent();
   return Object.entries(topics).map(([topic, config]) => {
-    const entries = published.filter(({ data }) => config.terms.test([
+    const terms = topic === "client-onboarding"
+      ? /onboarding|client intake|kickoff|client portal|welcome email/i
+      : topic === "client-reporting"
+        ? /reporting|dashboard|analytics|report\\b|metrics/i
+        : /approval|approvals|sign-off|feedback|content calendar/i;
+    const entries = published.filter(({ data }) => terms.test([
       data.content.full_path,
       data.published_revision.title,
       data.published_revision.excerpt,
@@ -36,45 +78,123 @@ export async function getStaticPaths() {
 }
 
 const { config, entries } = Astro.props;
+const featured = entries[0];
 ---
 
-<SiteLayout title={`${config.title} | Hostdebit Media`} description={config.description} canonical={`https://hostdebitmedia.com/topics/${Astro.params.topic}/`} ogType="website">
+<SiteLayout title={config.title.replace(/\\.$/, "") + " | Hostdebit Media"} description={config.description} canonical={`https://hostdebitmedia.com/topics/${Astro.params.topic}/`} ogType="website">
   <main class="topic-shell">
     <div class="site-container">
-      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/start-here/">Explore</a><span aria-hidden="true">/</span><span>{config.title}</span></nav>
-      <header class="topic-header">
-        <p class="eyebrow">EXPLORE BY TOPIC</p>
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/topics/">Topics</a><span aria-hidden="true">/</span><span>{config.title}</span></nav>
+
+      <header class="topic-hero">
+        <p class="eyebrow">{config.eyebrow}</p>
         <h1>{config.title}</h1>
-        <p>{config.description}</p>
-        <span>{entries.length} related published {entries.length === 1 ? "guide" : "guides"}</span>
+        <p class="hero-copy">{config.description}</p>
+        <div class="hero-actions">
+          {featured && <a class="button-link button-primary" href={featured.data.content.full_path}>Start with the guide ↗</a>}
+          <a class="button-link" href="/templates/">Explore templates →</a>
+        </div>
+        <nav class="topic-actions" aria-label="Related actions">
+          <a href="/software/">Compare software</a>
+          <a href="/workflows/">Follow a workflow</a>
+          <a href="/templates/">Find templates</a>
+        </nav>
       </header>
-      <div class="topic-list">
-        {entries.map(({ data }) => (
-          <article class="topic-card">
-            <p class="card-kicker">{getEffectiveContentType(data.content).replaceAll("-", " ")}</p>
-            <h2><a href={data.content.full_path}>{data.published_revision.title}</a></h2>
-            <p>{data.published_revision.excerpt}</p>
-            <a class="card-link" href={data.content.full_path}>Read the guide <span aria-hidden="true">↗</span></a>
-          </article>
-        ))}
-      </div>
+
+      <section class="short-answer">
+        <p class="eyebrow">THE SHORT ANSWER</p>
+        <h2>{config.shortTitle}</h2>
+        <p>{config.shortAnswer}</p>
+        <p>{config.detail}</p>
+        <p>{config.pathIntro}</p>
+      </section>
+
+      <section class="decision-section">
+        <div class="section-heading">
+          <p class="eyebrow">CHOOSE YOUR NEXT DECISION</p>
+          <h2>Choose the guide for your next decision.</h2>
+        </div>
+        <div class="decision-grid">
+          {config.decisions.map((decision, index) => (
+            <article class="decision-card">
+              <span>0{index + 1}</span>
+              <h3>{decision.title}</h3>
+              <p>{decision.description}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="learning-path">
+        <div class="section-heading">
+          <p class="eyebrow">THE LEARNING PATH</p>
+          <h2>A guided path through {config.title.toLowerCase().replace(/\\.$/, "")}</h2>
+          <p>Follow these guides in order, or start wherever your team needs the most help.</p>
+        </div>
+        <div class="topic-list">
+          {entries.map(({ data }, index) => (
+            <article class="topic-card">
+              <p class="card-kicker">{String(index + 1).padStart(2, "0")} · {getEffectiveContentType(data.content).replaceAll("-", " ")}</p>
+              <h3><a href={data.content.full_path}>{data.published_revision.title}</a></h3>
+              <p>{data.published_revision.excerpt}</p>
+              <a class="card-link" href={data.content.full_path}>Read the guide <span aria-hidden="true">↗</span></a>
+            </article>
+          ))}
+        </div>
+        {entries.length === 0 && <p>No published resources are currently available in this topic.</p>}
+      </section>
+
+      <section class="related-section">
+        <div>
+          <p class="eyebrow">EXPLORE RELATED TOPICS</p>
+          <h2>More ways to work better.</h2>
+          <p>Our guidance separates documented features from hands-on evidence.</p>
+        </div>
+        <div class="related-links">
+          {config.related.map((item) => <a href={item.href}>{item.title} ↗</a>)}
+          <a href="/how-we-test/">How we evaluate ↗</a>
+        </div>
+      </section>
+
+      <section class="closing-callout">
+        <h2>Make the next step clear.</h2>
+        <p>Start with the process, identify the decision that needs an owner, and use a template or tool only when it supports that process.</p>
+        <div class="hero-actions"><a class="button-link button-primary" href="/start-here/">Start here ↗</a><a class="button-link" href="/software/">Compare software ↗</a></div>
+      </section>
     </div>
   </main>
 </SiteLayout>
 
 <style>
 .topic-shell { min-height: 55vh; padding: 2rem 0 1rem; }
-.breadcrumbs { display: flex; flex-wrap: wrap; gap: .55rem; color: var(--color-muted); font-size: .8rem; }
-.breadcrumbs a { text-decoration: none; }
-.topic-header { max-width: 760px; margin: 3rem auto 2.5rem; }
-.topic-header h1 { margin: .5rem 0 1rem; font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 500; letter-spacing: -.05em; }
-.topic-header > p:not(.eyebrow) { color: var(--color-muted); font-size: 1.1rem; line-height: 1.6; }
-.topic-header > span { color: var(--color-muted); font-size: .8rem; }
-.topic-list { max-width: 900px; margin-inline: auto; }
-.topic-card { display: flex; flex-direction: column; align-items: flex-start; padding: 1.5rem 0; border-top: 1px solid var(--color-line); }
-.card-kicker { margin: 0 0 .5rem; color: var(--color-brand); font-size: .68rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
-.topic-card h2 { margin: 0; font-family: var(--font-display); font-size: 1.6rem; font-weight: 500; }
-.topic-card h2 a { text-decoration: none; }
-.topic-card > p:not(.card-kicker) { color: var(--color-muted); }
-.card-link { color: var(--color-brand); font-size: .9rem; font-weight: 700; text-decoration: none; }
+.breadcrumbs { display:flex; flex-wrap:wrap; gap:.55rem; color:var(--color-muted); font-size:.8rem; }
+.breadcrumbs a { text-decoration:none; }
+.topic-hero { max-width:900px; margin:3rem auto 0; }
+.topic-hero h1 { max-width:800px; margin:.5rem 0 1rem; font-family:var(--font-display); font-size:clamp(2.5rem,5vw,4rem); font-weight:500; letter-spacing:-.05em; line-height:1.08; }
+.hero-copy { max-width:760px; color:var(--color-muted); font-size:1.15rem; line-height:1.65; }
+.hero-actions { display:flex; flex-wrap:wrap; gap:.75rem; margin:1.5rem 0; }
+.button-link { display:inline-flex; align-items:center; min-height:44px; padding:.65rem 1rem; border:1px solid var(--color-line); border-radius:var(--radius-sm); font-weight:700; text-decoration:none; }
+.button-primary { border-color:var(--color-brand); background:var(--color-brand); color:white; }
+.topic-actions { display:flex; flex-wrap:wrap; gap:1rem; padding:1rem 0; border-top:1px solid var(--color-line); border-bottom:1px solid var(--color-line); }
+.topic-actions a,.related-links a { color:var(--color-brand); font-size:.9rem; font-weight:650; }
+.short-answer { max-width:850px; margin:3rem auto; padding:1.75rem; border:1px solid var(--color-line); border-radius:var(--radius-sm); background:var(--color-surface); }
+.short-answer h2,.section-heading h2,.related-section h2,.closing-callout h2 { margin:.4rem 0 .8rem; font-family:var(--font-display); font-size:clamp(1.7rem,3vw,2.25rem); font-weight:500; letter-spacing:-.03em; }
+.short-answer p:not(.eyebrow),.section-heading > p:not(.eyebrow),.decision-card p,.related-section p,.closing-callout p { color:var(--color-muted); line-height:1.7; }
+.decision-section,.learning-path { max-width:1000px; margin:4rem auto; }
+.section-heading { max-width:780px; margin-bottom:1.5rem; }
+.decision-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+.decision-card { padding:1.4rem; border:1px solid var(--color-line); border-radius:var(--radius-sm); }
+.decision-card > span { color:var(--color-brand); font-size:.75rem; font-weight:800; }
+.decision-card h3 { margin:.65rem 0; font-size:1.15rem; }
+.topic-list { max-width:1000px; }
+.topic-card { display:flex; flex-direction:column; align-items:flex-start; padding:1.5rem 0; border-top:1px solid var(--color-line); }
+.card-kicker { margin:0 0 .5rem; color:var(--color-brand); font-size:.68rem; font-weight:750; letter-spacing:.1em; text-transform:uppercase; }
+.topic-card h3 { margin:0; font-family:var(--font-display); font-size:1.45rem; font-weight:500; }
+.topic-card h3 a { text-decoration:none; }
+.topic-card > p:not(.card-kicker) { color:var(--color-muted); }
+.card-link { color:var(--color-brand); font-size:.9rem; font-weight:700; text-decoration:none; }
+.related-section { display:grid; grid-template-columns:1.2fr 1fr; gap:2rem; margin:4rem auto; padding:2rem 0; border-top:1px solid var(--color-line); border-bottom:1px solid var(--color-line); }
+.related-links { display:flex; flex-direction:column; gap:.8rem; }
+.closing-callout { max-width:850px; margin:4rem auto; padding:2rem; border:1px solid var(--color-line); border-radius:var(--radius-sm); }
+@media(max-width:720px) { .decision-grid { grid-template-columns:1fr; } .related-section { grid-template-columns:1fr; } .topic-hero { margin-top:2rem; } }
 </style>

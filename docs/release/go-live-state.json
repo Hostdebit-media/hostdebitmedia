@@ -1,0 +1,81 @@
+{
+  "branch": "feat/astro-content-collections",
+  "production_approval": {
+    "granted": false,
+    "approved_by": null,
+    "timestamp": null
+  },
+  "steps": [
+    {
+      "step": 1,
+      "name": "Parite editoriale",
+      "status": "BLOCKED",
+      "evidence": [
+        "docs/release/evidence/step-01-parity-audit.md"
+      ]
+    },
+    {
+      "step": 2,
+      "name": "Reconciliation 81 URL",
+      "status": "TODO",
+      "evidence": []
+    },
+    {
+      "step": 3,
+      "name": "Audit 29 telechargements",
+      "status": "TODO",
+      "evidence": []
+    },
+    {
+      "step": 4,
+      "name": "Audit medias",
+      "status": "TODO",
+      "evidence": []
+    },
+    {
+      "step": 5,
+      "name": "Audit SEO et contenu",
+      "status": "TODO",
+      "evidence": []
+    },
+    {
+      "step": 6,
+      "name": "Securite et gouvernance GitHub",
+      "status": "TODO",
+      "evidence": []
+    },
+    {
+      "step": 7,
+      "name": "Preparation operationnelle",
+      "status": "TODO",
+      "evidence": []
+    },
+    {
+      "step": 8,
+      "name": "Validation Release Candidate",
+      "status": "TODO",
+      "evidence": []
+    },
+    {
+      "step": 9,
+      "name": "Autorisation et deploiement prod",
+      "status": "TODO",
+      "evidence": []
+    },
+    {
+      "step": 10,
+      "name": "Controle post-production",
+      "status": "TODO",
+      "evidence": []
+    }
+  ],
+  "last_iteration": {
+    "current_step": 1,
+    "status": "BLOCKED",
+    "branch_head": "2a47247b835550175a341e7aab74b7b56214ba76",
+    "git_status": "UNAVAILABLE via connected GitHub API; no local git working tree/CLI session exposed",
+    "git_log": "Fetched GitHub branch commit history; last five commits recorded in step-01 evidence",
+    "production_changes": false,
+    "production_approval": false
+  }
+}

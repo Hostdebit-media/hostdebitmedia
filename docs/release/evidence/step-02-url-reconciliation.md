@@ -80,3 +80,27 @@ No Production Worker, Production D1, Production R2, Preview R2, DNS, or producti
 The project owner explicitly confirmed in the conversation that they do not possess the original historical 81-URL export. This confirms that supplying the original file from the owner's current possession is not an available unblock path. It does not prove that no copy exists in any external system or third-party account. Step 02 therefore remains BLOCKED under the requested acceptance rule.
 
 A possible separately authorized fallback would be to build a **new current-state URL inventory** from the accessible Production sitemap, public internal-link crawl, existing 43 content snapshots, 29 download records, known templates, and redirect configuration. Such an inventory could support a new baseline and identify current route gaps, but it must be labelled a reconstructed/current-state baseline and must not be represented as the historical 81-URL list or as proof of historical parity.
+
+
+## Reconstructed current-state baseline iteration (2026-12-31)
+
+Owner authorized the fallback method: build a new current-state baseline from public sitemap/crawl evidence, the 43 content snapshots, the 29 download records, and known redirects. This does not restore or prove the original historical 81-URL set.
+
+Created `docs/release/current-url-baseline.md` (commit `5a92961db149c9ebbe93a042f99fe4a67b554ba4`). It records:
+- 22 static sitemap paths defined in `src/pages/sitemap.xml.ts`.
+- 43 published content snapshots described by the migration inventory and snapshot README; row-level full_path extraction is still unavailable through the repository file reads used here.
+- 16 current public URLs readable through the public web reader, with explicit limitation that this reader did not expose HTTP status, headers, redirect chain, canonical, robots, or complete inlinks.
+- 29 D1 download records claimed by the migration inventory versus only 28 distinct object keys enumerated in the accessible restoration manifest text. This discrepancy is unresolved.
+- 15 legacy download landing routes in the restoration manifest, including ambiguous candidate mappings and two route candidates whose filenames do not appear in the 28-key enumeration.
+- Two known enabled 301 redirects: `/favicon.ico` → `/favicon.svg` and `/feed/` → `/rss.xml`; no fresh redirect tests were performed.
+- Production `robots.txt` and sitemap endpoint reads via the web reader returned internal access errors; no live Production XML sitemap was parsed.
+
+Evidence classification:
+- The 16 public pages are "reader-accessible sample", not a complete crawl or verified HTTP 200 set.
+- The 22 static paths are source-defined, not freshly fetched Production sitemap entries.
+- The prior recorded 65-entry sitemap is historical Preview evidence, not a current Production count.
+- No URL count is represented as a complete 81-row historical or current-state set.
+
+Step 02 remains incomplete. The fallback baseline has been created, but a reliable live sitemap fetch, full link crawl, row-level 43-path export, complete 29-record/object reconciliation, and Preview matching are still required before Step 02 can be marked DONE.
+
+No Production Worker, D1, R2, Preview R2, DNS, secrets, or production configuration was modified. No deployment, merge, redirect mutation, or PR state change was performed.

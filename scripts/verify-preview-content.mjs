@@ -46,9 +46,9 @@ for (const name of names) {
   const html = await response.text();
   const title = textFromTag(html, "title");
   const h1 = textFromTag(html, "h1");
-  const description = attributeFromTag(html, /<meta\\b(?=[^>]*\\bname=["']description["'])[^>]*>/i, "content");
-  const canonical = attributeFromTag(html, /<link\\b(?=[^>]*\\brel=["']canonical["'])[^>]*>/i, "href");
-  const robots = attributeFromTag(html, /<meta\\b(?=[^>]*\\bname=["']robots["'])[^>]*>/i, "content");
+  const description = attributeFromTag(html, /<meta\b(?=[^>]*\bname=["']description["'])[^>]*>/i, "content");
+  const canonical = attributeFromTag(html, /<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>/i, "href");
+  const robots = attributeFromTag(html, /<meta\b(?=[^>]*\bname=["']robots["'])[^>]*>/i, "content");
 
   const checks = {
     status: response.status === 200,

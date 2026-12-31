@@ -20,7 +20,9 @@
       "status": "IN_PROGRESS",
       "evidence": [
         "docs/release/evidence/step-02-url-reconciliation.md",
-        "docs/release/current-url-baseline.md"
+        "docs/release/current-url-baseline.md",
+        "docs/release/evidence/step-02-url-matrix-2026-12-31.csv",
+        "docs/release/evidence/step-02-download-object-matrix-2026-12-31.csv"
       ]
     },
     {
@@ -75,9 +77,9 @@
   "last_iteration": {
     "current_step": 2,
     "status": "IN_PROGRESS",
-    "branch_head": "3ff6e3a28a68123a185d788c447fec5247fa19f0",
+    "branch_head": "0521dc7b39405cd7deea19ff8a54a8121d37805e",
     "git_status": "UNAVAILABLE via connected GitHub API; no local git working tree/CLI session exposed",
-    "git_log": "Created reconstructed current-state URL baseline. Sitemap fetch blocked by web reader; public page sample readable; 43 snapshots and 29 download records are documented, but row-level paths and full 29-object mapping remain unresolved.",
+    "git_log": "Added 81-row current URL matrix; reconciled all 43 snapshot paths, 22 static sitemap paths (one omitted from export), 16 exported download URLs, all 29 D1/handler/R2 download objects and two enabled redirects. HTTP runtime crawl remains unverified.",
     "production_changes": false,
     "production_approval": false
   }

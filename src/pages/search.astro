@@ -7,7 +7,7 @@ const searchItems = published.map(({ data }) => ({
   title: data.published_revision.title,
   excerpt: data.published_revision.excerpt || "",
   path: data.content.full_path,
-  type: data.content.content_type.replaceAll("-", " "),
+  type: getEffectiveContentType(data.content).replaceAll("-", " "),
 })).sort((a,b)=>a.title.localeCompare(b.title));
 ---
 <SiteLayout title="Search Hostdebitmedia" description="Search Hostdebitmedia's published software guides, agency workflows and practical templates." canonical="https://hostdebitmedia.com/search/" robots="noindex, follow">

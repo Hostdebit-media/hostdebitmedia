@@ -57,7 +57,7 @@ for (const name of names) {
   const twitterTitle = attributeFromTag(html, /<meta\b(?=[^>]*\bname=["']twitter:title["'])[^>]*>/i, "content");
   const twitterDescription = attributeFromTag(html, /<meta\b(?=[^>]*\bname=["']twitter:description["'])[^>]*>/i, "content");
   const twitterImage = attributeFromTag(html, /<meta\b(?=[^>]*\bname=["']twitter:image["'])[^>]*>/i, "content");
-  const hasApprovedCover = Boolean(revision.image_id && html.includes(\`/media/editorial/\${revision.image_id}/\`));
+  const hasApprovedCover = Boolean(revision.image_id && html.includes("/media/editorial/" + revision.image_id + "/"));
   const expectedOgTitle = seo.og_title?.trim() || expectedTitle;
   const expectedOgDescription = seo.og_description?.trim() || expectedDescription;
   const expectedTwitterCard = seo.twitter_card?.trim() || "summary";

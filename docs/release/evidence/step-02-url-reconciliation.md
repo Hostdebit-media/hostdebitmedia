@@ -1,0 +1,75 @@
+# Step 02 — Historical 81-URL reconciliation
+
+Date: 2026-12-31 (UTC)
+Repository: Hostdebit-media/hostdebitmedia
+Working branch: `feat/astro-content-collections`
+Scope: read-only discovery. No Production, D1, R2, DNS, Worker, or PR changes.
+
+## Outcome
+
+**Status: BLOCKED.** The complete original 81-URL crawl export was not found in the accessible repository or GitHub Actions artifacts. A complete 81-row source-to-target matrix cannot be truthfully produced from the evidence available. This report records only supported partial inventory facts and does not invent missing URLs, HTTP results, canonical values, or redirect decisions.
+
+## Reproducible discovery evidence
+
+1. GitHub recursive tree request:
+   `GET /repos/Hostdebit-media/hostdebitmedia/git/trees/feat/astro-content-collections?recursive=1`
+   returned `truncated=false`, 163 tree entries (136 blobs at the later inspection point). No crawl export, Screaming Frog export, CSV/JSON/TXT URL list, or historical crawl artifact file was present. Candidate filenames were searched using patterns for `crawl`, `screaming`, `frog`, `export`, `url`, `redirect`, and `route`; only documentation inventories and the sitemap source matched, not a raw crawl export.
+
+2. GitHub Actions artifacts request:
+   `GET /repos/Hostdebit-media/hostdebitmedia/actions/artifacts?per_page=100`
+   returned `total_count=0` and an empty `artifacts` array.
+
+3. GitHub Actions workflow runs request:
+   `GET /repos/Hostdebit-media/hostdebitmedia/actions/runs?per_page=100`
+   returned 527 total runs. The 100 most recent runs and pages 2–6 were inspected. The only workflow names returned were `Validate Astro application` and `Deploy isolated Cloudflare preview`; no crawl/export workflow was present in the inspected history. This is not proof that no external crawler was ever run.
+
+4. Repository code search was run for:
+   - `41e73c84-f301-4457-a4f0-5b056e4e975e`
+   - `81 URL`
+   - `Screaming Frog`
+   - `crawl export`
+   - `historical crawl`
+   - `url inventory`
+   
+   All six searches returned zero matching results. Code search is not a substitute for a full history/artifact archive.
+
+5. Existing repository documentation explicitly records the missing source:
+   - `docs/ROUTES-INVENTORY.md`: says it is not the complete 81-URL historical reconciliation and the original crawl export is required.
+   - `docs/RESTORATION-MANIFEST.md`: references a Production crawl dated 2026-12-29 with job identifier `41e73c84-f301-4457-a4f0-5b056e4e975e`, but does not contain the 81-URL list or the crawl output.
+   - `docs/MIGRATION-INVENTORY-2026-12-29.md`: contains 43 published content records, 29 download records, and two enabled redirect records, and explicitly recommends a live crawl/URL comparison. It is not the original crawl export.
+   - `migration/source-content/README.md`: confirms 43 published content snapshots, not a full database or crawl export.
+
+6. A public sitemap fetch at `https://hostdebitmedia.com/sitemap.xml` was attempted through the available web reader and returned an internal access error. Therefore no current Production sitemap URL set was extracted in this iteration.
+
+## Evidence-only partial matrix
+
+This is deliberately an aggregate partial matrix, not a fabricated 81-row reconciliation.
+
+| Source population | Count | Evidence available | Preview/target status evidence | Canonical / redirect / inbound-link evidence | Reconciliation status |
+|---|---:|---|---|---|---|
+| Published content snapshots | 43 | Exact `full_path` fields exist in 43 JSON snapshots under `migration/source-content/`; migration inventory describes the 43 records. | Existing migration inventory records 43/43 Preview routes HTTP 200 and title/H1/meta/canonical/noindex checks on 2026-12-31. This was a prior recorded test, not a fresh request in this iteration. | Snapshot fields include canonical and robots metadata; no full old-URL inbound-link matrix is present in this iteration's evidence. | Partial only; cannot establish membership in historical 81 set. |
+| Published download records | 29 | D1 inventory count and download object metadata described in `docs/MIGRATION-INVENTORY-2026-12-29.md`. | Prior Preview workflow evidence records 29/29 download routes checked; restoration manifest also records 15 legacy routes separately. | Landing paths and embedded references exist in source data, but no 81-URL redirect/canonical/inbound-link matrix is present. | Partial only; cannot establish membership in historical 81 set. |
+| Restored template routes | 5 | Exact paths listed in `docs/RESTORATION-MANIFEST.md`: `/templates/client-approval-workflow-tracker/`, `/templates/client-intake/`, `/templates/client-onboarding-questionnaire/`, `/templates/client-onboarding/`, `/templates/monthly-client-reporting/`. | Manifest records HTTP 200 on Preview on 2026-12-30. | Manifest says five template routes are in sitemap; no complete source crawl canonical/inbound-link records included. | Partial only; source crawl population cannot be confirmed. |
+| Enabled redirect records | 2 | Migration inventory records `/favicon.ico → /favicon.svg` and `/feed/ → /rss.xml`, both configured as 301. | No fresh status/chain test performed in this iteration. | Redirect targets are documented; inbound-link counts and canonical destination checks are not provided. | Known redirect records only; not proof of complete redirect inventory. |
+| Other institutional, navigation, topic and utility routes | Not enumerated as historical set | Partial route names are listed in `docs/ROUTES-INVENTORY.md`. | Route inventory does not provide per-route HTTP status, canonical, or inbound-link evidence. | Not available as a complete joined matrix. | Unreconciled. |
+
+**Important:** These groups are not summed to 81. Their membership may overlap, and their source populations are not proven to be the exact historical crawl population.
+
+## Exact blocker
+
+The missing item is the original Production crawl output/list of 81 URLs (ideally the complete crawler export with source URL, response code, redirect target, canonical, indexability, inlinks, and crawl timestamp), or a recoverable artifact/export from the referenced 2026-12-29 crawl job `41e73c84-f301-4457-a4f0-5b056e4e975e`.
+
+The job identifier is present only as a reference in the restoration manifest. No corresponding export or artifact was found in the repository tree or GitHub Actions artifact listing. The public Production sitemap reader was also inaccessible. Without the source URL set, it is impossible to identify the exact 81 rows or prove completeness.
+
+## Unblock requirements
+
+1. Supply or restore the original crawl export for the referenced 2026-12-29 job, or an equivalent authoritative archive containing the same 81 source URLs.
+2. If the crawler export was stored outside GitHub, retrieve it from that authorized source and attach it to the project/repository evidence area.
+3. Validate that the source file contains exactly 81 distinct normalized source URLs; preserve original URL spelling/trailing slash as a separate column.
+4. Crawl each source URL and corresponding Preview target; capture status, redirect chain, canonical, indexability, title, and inbound-link count.
+5. Produce the complete 81-row matrix with explicit outcomes: preserved, redirected with justification, intentionally retired with approval, or unresolved.
+6. Re-run the matrix after any route fixes. Mark Step 02 DONE only when all 81 rows have evidence and no unexplained missing/broken route remains.
+
+## Safety boundary
+
+No Production Worker, Production D1, Production R2, Preview R2, DNS, or production configuration was modified. No redirect was created or changed. No URL was invented. Production approval remains false.

@@ -22,8 +22,13 @@ await checkPage("/templates/", ["Templates and useful resources"]);
 const newsletter = await checkPage("/newsletter/", ["Subscriptions are not open", "No subscription form is active"]);
 await checkPage("/newsletter/privacy/", ["not currently open", "does not collect email addresses for newsletter subscriptions"], ["Resend", "24 hours", "you subscribe to our newsletter"]);
 await checkPage("/advertise/", ["Not open yet", "not currently available"]);
-const search = await checkPage("/search/", ["site-search", "searchItems", "Search guides and resources"]);
-if (!/addEventListener\(["']input["']/.test(search)) failures.push({path:"/search/",error:"Client-side search input handler not found"});
+const search = await checkPage("/search/", ["site-search", "search-data", "Search guides and resources"]);
+if (!/src=["']\/search\.js["']/.test(search)) failures.push({path:"/search/",error:"External same-origin search script is not referenced"});
+const searchScriptResponse = await fetch(new URL("/search.js", base));
+const searchScript = await searchScriptResponse.text();
+if (searchScriptResponse.status !== 200 || !searchScript.includes('input.addEventListener("input", render)')) {
+  failures.push({path:"/search.js",status:searchScriptResponse.status,error:"External search script is missing or not functional"});
+}
 if (/<form\b/i.test(newsletter)) failures.push({path:"/newsletter/",error:"Newsletter form must remain disabled until a provider and consent flow are ready"});
 if (/href=["']\/newsletter\/["']/i.test(newsletter)) failures.push({path:"/newsletter/",error:"Inactive newsletter signup route must not be linked as a subscription CTA"});
 
@@ -97,7 +102,7 @@ if (seoResult.sitemapStatus !== 200 || !seoResult.sitemapXml || !seoResult.sitem
 }
 
 // Check security headers on both prerendered static assets and Worker-rendered responses.
-for (const path of ["/", "/start-here/", "/search/", "/downloads/agency-operations-toolkit-v2/"]) {
+for (const path of ["/", "/start-here/", "/search/", "/search.js", "/downloads/agency-operations-toolkit-v2/"]) {
   const response = await fetch(new URL(path, base));
   const headers = response.headers;
   const csp = headers.get("content-security-policy") || "";
@@ -110,10 +115,11 @@ for (const path of ["/", "/start-here/", "/search/", "/downloads/agency-operatio
     permissionsPolicy: headers.get("permissions-policy") === "camera=(), microphone=(), geolocation=()",
     hsts: /max-age=31536000/.test(headers.get("strict-transport-security") || ""),
     csp: ["default-src 'self'", "object-src 'none'", "frame-ancestors 'none'"].every(value => csp.includes(value)),
+    scriptNoInline: /script-src 'self'(?:;|$)/.test(csp) && !/script-src[^;]*unsafe-inline/.test(csp),
   };
   console.log(JSON.stringify(security));
   if (response.status !== 200 || !security.nosniff || !security.frameOptions || !security.referrerPolicy ||
-      !security.permissionsPolicy || !security.hsts || !security.csp) failures.push({ security });
+      !security.permissionsPolicy || !security.hsts || !security.csp || !security.scriptNoInline) failures.push({ security });
 }
 
 // Preserve the two redirects present in the historical production D1 inventory.

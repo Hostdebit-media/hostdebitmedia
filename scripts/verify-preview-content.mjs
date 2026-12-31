@@ -1,0 +1,68 @@
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+
+const base = process.env.PREVIEW_URL || "https://hostdebitmedia-preview.hdmd.workers.dev";
+const directory = new URL("../migration/source-content/", import.meta.url);
+const names = (await readdir(directory)).filter(name => name.endsWith(".json")).sort();
+
+function decodeHtml(value) {
+  return value
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&#x27;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
+}
+
+function textFromTag(html, tag) {
+  const match = html.match(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)</${tag}>`, "i"));
+  return match ? decodeHtml(match[1].replace(/<[^>]*>/g, "").trim()) : "";
+}
+
+function attributeFromTag(html, tagPattern, attribute) {
+  const tag = html.match(tagPattern)?.[0] || "";
+  const match = tag.match(new RegExp(`\\b${attribute}=["']([^"']*)["']`, "i"));
+  return match ? decodeHtml(match[1]) : "";
+}
+
+const failures = [];
+let checked = 0;
+for (const name of names) {
+  const snapshot = JSON.parse(await readFile(join(new URL(directory), name), "utf8"));
+  const { content, published_revision: revision, seo } = snapshot;
+  if (content.status !== "published") continue;
+  const path = content.full_path;
+  const expectedTitle = seo.seo_title?.trim() || revision.title;
+  const expectedDescription = seo.meta_description?.trim() || revision.excerpt;
+  const expectedCanonical = seo.canonical_url?.trim()
+    || new URL(path, "https://hostdebitmedia.com").toString();
+
+  let response;
+  try {
+    response = await fetch(new URL(path, base), { redirect: "follow" });
+  } catch (error) {
+    failures.push({ path, error: String(error) });
+    continue;
+  }
+  const html = await response.text();
+  const title = textFromTag(html, "title");
+  const h1 = textFromTag(html, "h1");
+  const description = attributeFromTag(html, /<meta\\b(?=[^>]*\\bname=["']description["'])[^>]*>/i, "content");
+  const canonical = attributeFromTag(html, /<link\\b(?=[^>]*\\brel=["']canonical["'])[^>]*>/i, "href");
+  const robots = attributeFromTag(html, /<meta\\b(?=[^>]*\\bname=["']robots["'])[^>]*>/i, "content");
+
+  const checks = {
+    status: response.status === 200,
+    title: title === expectedTitle,
+    h1: h1 === revision.title,
+    description: !expectedDescription || description === expectedDescription,
+    canonical: canonical === expectedCanonical,
+    previewNoindex: /noindex/i.test(robots) && /nofollow/i.test(robots),
+  };
+  checked++;
+  if (Object.values(checks).some(value => !value)) {
+    failures.push({ path, status: response.status, checks, expected: { title: expectedTitle, h1: revision.title, canonical: expectedCanonical }, actual: { title, h1, description, canonical, robots } });
+  }
+}
+console.log(JSON.stringify({ contentSnapshotCount: names.length, checked, failures: failures.length, details: failures }));
+if (names.length !== 43 || checked !== 43 || failures.length) process.exitCode = 1;

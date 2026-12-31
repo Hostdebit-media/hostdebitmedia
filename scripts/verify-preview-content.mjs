@@ -22,7 +22,9 @@ function textFromTag(html, tag) {
 
 function attributeFromTag(html, tagPattern, attribute) {
   const tag = html.match(tagPattern)?.[0] || "";
-  const match = tag.match(new RegExp(`\\b${attribute}=["']([^"']*)["']`, "i"));
+  const doubleQuoted = tag.match(new RegExp(\`\\b\${attribute}="([^"]*)"\`, "i"));
+  const singleQuoted = tag.match(new RegExp(\`\\b\${attribute}='([^']*)'\`, "i"));
+  const match = doubleQuoted || singleQuoted;
   return match ? decodeHtml(match[1]) : "";
 }
 

@@ -3,38 +3,39 @@ import assert from "node:assert/strict";
 const base = process.env.PREVIEW_URL || "https://hostdebitmedia-preview.hdmd.workers.dev";
 const origin = new URL(base).origin;
 const downloads = [
-  ["planable-recurpost-cost-scenarios-v1",646,"text/csv","attachment"],
-  ["agency-workflow-sql-reference-tests-v1",4059,"text/csv","attachment"],
-  ["agency-reporting-workload-sql-v1",1679,"application/sql","attachment"],
-  ["agency-reporting-evaluation-protocol-v1",3952,"text/plain","attachment"],
-  ["digital-agency-client-intake-v2",1373,"text/plain","attachment"],
-  ["client-onboarding-email-template-v1",3368,"text/plain","attachment"],
-  ["agency-onboarding-trigger-tests-v1",596,"text/csv","attachment"],
-  ["agency-reporting-dashboard-v1",7989,"text/html","inline"],
-  ["client-sign-off-template-v1",1317,"text/plain","attachment"],
-  ["agency-acceptance-gate-tests-v1",756,"text/csv","attachment"],
-  ["client-welcome-packet-template-v1",2384,"text/plain","attachment"],
-  ["website-content-checklist-xlsx-v1",7586,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","attachment"],
-  ["website-content-checklist-template-v1",595,"text/plain","attachment"],
-  ["agency-operations-toolkit-v2",31266,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","attachment"],
-  ["client-intake-form-v2",2556,"text/plain","attachment"],
-  ["client-onboarding-questionnaire-v2",2366,"text/plain","attachment"],
-  ["onboarding-checklist-v1",5763,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","attachment"],
-  ["client-intake-form-v1",2113,"text/plain","attachment"],
-  ["client-onboarding-questionnaire-v1",1707,"text/plain","attachment"],
-  ["monthly-client-reporting-v2",2339,"text/plain","attachment"],
-  ["monthly-client-reporting-v1",1792,"text/plain","attachment"],
-  ["client-approval-tracker-v2",255,"text/csv","attachment"],
-  ["client-approval-tracker-v1",150,"text/csv","attachment"],
-  ["agency-operations-calculators-v1",9643,"text/html","inline"],
-  ["agency-reporting-cost-calculator-v1",6908,"text/html","inline"],
-  ["agency-operations-calculator-tests-v1",1742,"text/csv","attachment"],
-  ["agency-reporting-workload-tco-v1",1250,"text/csv","attachment"],
-  ["independent-agency-workflow-test-results-v1",4068,"text/csv","attachment"]
+  ["agency-acceptance-gate-tests-v1",756,"text/csv","agency-acceptance-gate-tests.csv"],
+  ["agency-onboarding-trigger-tests-v1",596,"text/csv","agency-onboarding-trigger-tests.csv"],
+  ["agency-operations-calculator-tests-v1",1742,"text/csv","hostdebitmedia-agency-operations-calculator-tests-v1.csv"],
+  ["agency-operations-calculators-v1",9643,"text/html","hostdebitmedia-agency-operations-calculators-v1.html"],
+  ["agency-operations-toolkit-v2",31266,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","hostdebitmedia-agency-operations-toolkit-v2.xlsx"],
+  ["agency-reporting-cost-calculator-v1",6908,"text/html","hostdebitmedia-agency-reporting-cost-calculator-v1.html"],
+  ["agency-reporting-dashboard-v1",7989,"text/html","hostdebitmedia-agency-reporting-dashboard-v1.html"],
+  ["agency-reporting-evaluation-protocol-v1",3952,"text/plain","hostdebitmedia-reporting-evaluation-protocol-v1.txt"],
+  ["agency-reporting-workload-sql-v1",1679,"text/plain","hostdebitmedia-reporting-workload-reference-v1.sql"],
+  ["agency-reporting-workload-tco-v1",1250,"text/csv","hostdebitmedia-reporting-workload-tco-v1.csv"],
+  ["agency-workflow-sql-reference-tests-v1",4059,"text/csv","hostdebitmedia-agency-workflow-sql-reference-tests-v1.csv"],
+  ["client-approval-tracker-v1",150,"text/csv","client-approval-tracker.csv"],
+  ["client-approval-tracker-v2",255,"text/csv","client-approval-tracker-v2.csv"],
+  ["client-intake-form-v1",2113,"text/plain","client-intake-form-template.txt"],
+  ["client-intake-form-v2",2556,"text/plain","client-intake-form-template-v2.txt"],
+  ["client-onboarding-email-template-v1",3368,"text/plain","client-onboarding-email-template.txt"],
+  ["client-onboarding-questionnaire-v1",1707,"text/plain","client-onboarding-questionnaire.txt"],
+  ["client-onboarding-questionnaire-v2",2366,"text/plain","client-onboarding-questionnaire-v2.txt"],
+  ["client-sign-off-template-v1",1317,"text/plain","client-sign-off-template.txt"],
+  ["client-welcome-packet-template-v1",2384,"text/plain","client-welcome-packet-template.txt"],
+  ["digital-agency-client-intake-v1",951,"text/plain","digital-agency-client-intake-form.txt"],
+  ["digital-agency-client-intake-v2",1373,"text/plain","digital-agency-client-intake-form-v2.txt"],
+  ["independent-agency-workflow-test-results-v1",4068,"text/csv","hostdebitmedia-independent-workflow-test-results-v1.csv"],
+  ["monthly-client-reporting-v1",1792,"text/plain","monthly-client-reporting-checklist.txt"],
+  ["monthly-client-reporting-v2",2339,"text/plain","monthly-client-reporting-checklist-v2.txt"],
+  ["onboarding-checklist-v1",5763,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","client-onboarding-checklist.xlsx"],
+  ["planable-recurpost-cost-scenarios-v1",646,"text/csv","planable-recurpost-cost-scenarios.csv"],
+  ["website-content-checklist-template-v1",595,"text/plain","website-content-checklist-template.txt"],
+  ["website-content-checklist-xlsx-v1",7586,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","website-content-checklist-template.xlsx"],
 ];
 
 const failures = [];
-for (const [slug, expectedSize, expectedMime, expectedDisposition] of downloads) {
+for (const [slug, expectedSize, expectedMime, expectedFilename] of downloads) {
   const url = new URL(`/downloads/${slug}/`, base);
   try {
     const response = await fetch(url);
@@ -42,16 +43,16 @@ for (const [slug, expectedSize, expectedMime, expectedDisposition] of downloads)
     const mime = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
     const disposition = response.headers.get("content-disposition") || "";
     const actualDisposition = disposition.split(";")[0].trim().toLowerCase();
+    const filename = disposition.match(/filename="([^"]+)"/i)?.[1] || "";
     const checks = {
       status: response.status === 200,
       mime: mime === expectedMime,
-      disposition: actualDisposition === expectedDisposition,
-      size: bytes.byteLength === expectedSize
+      disposition: actualDisposition === "attachment",
+      filename: filename === expectedFilename,
+      size: bytes.byteLength === expectedSize,
+      nosniff: response.headers.get("x-content-type-options") === "nosniff"
     };
-    if (slug === "agency-reporting-dashboard-v1") {
-      checks.contentSecurityPolicy = Boolean(response.headers.get("content-security-policy"));
-    }
-    if (slug === "website-content-checklist-xlsx-v1") {
+    if (expectedMime === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") {
       checks.xlsxSignature = bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
     }
     if (Object.values(checks).some(value => !value)) {

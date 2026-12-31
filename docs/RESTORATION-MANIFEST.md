@@ -12,11 +12,11 @@ Stockage source observé : bucket R2 `hdmedia-media-production` (inventaire en l
 
 | Route historique | Source attendue | Action | État |
 |---|---|---|---|
-| `/templates/client-approval-workflow-tracker/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | HTTP 200 vérifié sur Preview le 30/12/2026 ; contrôle visuel restant |
-| `/templates/client-intake/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | HTTP 200 vérifié sur Preview le 30/12/2026 ; contrôle visuel restant |
-| `/templates/client-onboarding-questionnaire/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | HTTP 200 vérifié sur Preview le 30/12/2026 ; contrôle visuel restant |
-| `/templates/client-onboarding/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | HTTP 200 vérifié sur Preview le 30/12/2026 ; contrôle visuel restant |
-| `/templates/monthly-client-reporting/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | HTTP 200 vérifié sur Preview le 30/12/2026 ; contrôle visuel restant |
+| `/templates/client-approval-workflow-tracker/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | HTTP 200 vérifié sur Preview le 30/12/2026 ; audit visuel explicitement écarté et non bloquant |
+| `/templates/client-intake/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | HTTP 200 vérifié sur Preview le 30/12/2026 ; audit visuel explicitement écarté et non bloquant |
+| `/templates/client-onboarding-questionnaire/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | HTTP 200 vérifié sur Preview le 30/12/2026 ; audit visuel explicitement écarté et non bloquant |
+| `/templates/client-onboarding/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | HTTP 200 vérifié sur Preview le 30/12/2026 ; audit visuel explicitement écarté et non bloquant |
+| `/templates/monthly-client-reporting/` | Crawl production `41e73c84-f301-4457-a4f0-5b056e4e975e` | Source Markdown archivée et route Astro restaurée | HTTP 200 vérifié sur Preview le 30/12/2026 ; audit visuel explicitement écarté et non bloquant |
 
 ### 1.2 Routes de téléchargement
 
@@ -99,6 +99,14 @@ La comparaison production/Preview a révélé des réductions de contenu importa
 - `/topics/content-approvals/`
 
 La page d'accueil doit notamment retrouver le H1 observé en production : « Software, workflows and templates for small digital agencies. » Le slogan, les modules, les liens, les images, la navigation et le footer doivent être comparés à la production.
+
+## 3.1 État de clôture et limites de preuve (31/12/2026)
+
+- L'audit visuel desktop/mobile est explicitement écarté par le propriétaire du projet et ne constitue pas un critère de blocage.
+- La liste complète des 81 URL historiques et l'export du crawl source ne sont pas présents dans ce dépôt. Les inventaires partiels ci-dessus ne peuvent pas être présentés comme une réconciliation exhaustive.
+- Les 43 routes de contenu publiées et les 29 routes de téléchargement ont des validations Preview documentées. Ces contrôles ne prouvent pas, à eux seuls, que toutes les anciennes URL, redirections et variantes de chemins sont préservées.
+- Les pages institutionnelles et les pages de catégories sont présentes dans l'application, mais leur parité textuelle avec le HTML source original n'est pas démontrée par les contrôles automatisés portant sur les 43 snapshots.
+- Les images non approuvées restent volontairement exclues ; aucune validation éditoriale ni licence n'est présumée.
 
 ## 4. Procédure de restauration sûre
 

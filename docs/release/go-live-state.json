@@ -17,8 +17,10 @@
     {
       "step": 2,
       "name": "Reconciliation 81 URL",
-      "status": "TODO",
-      "evidence": []
+      "status": "BLOCKED",
+      "evidence": [
+        "docs/release/evidence/step-02-url-reconciliation.md"
+      ]
     },
     {
       "step": 3,
@@ -70,11 +72,11 @@
     }
   ],
   "last_iteration": {
-    "current_step": 1,
+    "current_step": 2,
     "status": "BLOCKED",
-    "branch_head": "bec5ee92ebdd3710b2dbcf221f7360d475d8ef91",
+    "branch_head": "76ac2a2815532fe6d591de81b45a7e0e29607750",
     "git_status": "UNAVAILABLE via connected GitHub API; no local git working tree/CLI session exposed",
-    "git_log": "Remote GitHub commit history fetched; last five commits prior to audit commits documented in step-01 evidence",
+    "git_log": "Remote GitHub API used; full git status/local git log command unavailable. Recursive tree, Actions artifacts/runs, repository search, and relevant inventory files inspected.",
     "production_changes": false,
     "production_approval": false
   }

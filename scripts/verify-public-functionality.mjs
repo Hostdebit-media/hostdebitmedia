@@ -56,6 +56,24 @@ if (seoResult.sitemapStatus !== 200 || !seoResult.sitemapXml || !seoResult.sitem
   failures.push({ seoResult });
 }
 
+// Preserve the two redirects present in the historical production D1 inventory.
+for (const [path, destination] of [["/favicon.ico", "/favicon.svg"], ["/feed/", "/rss.xml"]]) {
+  const response = await fetch(new URL(path, base), { redirect: "manual" });
+  const result = {
+    path,
+    status: response.status,
+    location: response.headers.get("location"),
+    expectedLocation: destination,
+  };
+  console.log(JSON.stringify(result));
+  if (response.status !== 301 || result.location !== destination) failures.push(result);
+}
+const faviconResponse = await fetch(new URL("/favicon.svg", base));
+const faviconBody = await faviconResponse.text();
+if (faviconResponse.status !== 200 || !faviconBody.includes("<svg")) {
+  failures.push({ path: "/favicon.svg", status: faviconResponse.status, validSvg: faviconBody.includes("<svg") });
+}
+
 for (const path of ["/admin/","/login/"]) {
   const response = await fetch(new URL(path, base), { redirect: "manual" });
   const result = { path, expected: 404, actual: response.status };

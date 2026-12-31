@@ -1,4 +1,4 @@
-# Step 02 — Historical 81-URL reconciliation
+# Step 02 — Réconciliation des 81 URL (source historique indisponible ; inventaire actuel de remplacement)
 
 Date: 2026-12-31 (UTC)
 Repository: Hostdebit-media/hostdebitmedia
@@ -7,7 +7,7 @@ Scope: read-only discovery. No Production, D1, R2, DNS, Worker, or PR changes.
 
 ## Outcome
 
-**Status: BLOCKED.** The complete original 81-URL crawl export was not found in the accessible repository or GitHub Actions artifacts. A complete 81-row source-to-target matrix cannot be truthfully produced from the evidence available. This report records only supported partial inventory facts and does not invent missing URLs, HTTP results, canonical values, or redirect decisions.
+**Historical-source status: BLOCKED. Current-state fallback status: IN_PROGRESS.** The original 2026-12-29 historical crawl export was not found in the accessible repository or GitHub Actions artifacts. The owner later supplied a separate 81-row current URL export, which is reconciled in the addendum below. This does not restore historical provenance or prove HTTP-level parity.
 
 ## Reproducible discovery evidence
 
@@ -116,7 +116,7 @@ The owner supplied `Markdown collé.md`. It contains **81 URL rows, 81 unique UR
 - 21/22 static paths in `src/pages/sitemap.xml.ts` are present. The missing static path is `/topics/`.
 - The export includes `/rss.xml`, which is a documented RSS route but is not part of the sitemap source's `staticPaths` array.
 - 16/16 download URLs in the export map to a published D1 download record, a handler entry in `src/pages/downloads/[slug].ts`, and an exact R2 object key.
-- The read-only D1 query returned 29 published downloads; the read-only Production R2 listing returned 29 objects. D1 key set = R2 key set (29/29); all 29 handler IDs exist; all 29 object sizes match handler expectations. Detailed row-level join: ` docs/release/evidence/step-02-download-object-matrix-2026-12-31.csv `.
+- The read-only D1 query returned 29 published downloads; the read-only Production R2 listing returned 29 objects. D1 key set = R2 key set (29/29); all 29 handler IDs exist; all 29 object sizes match handler expectations. Detailed row-level join: `docs/release/evidence/step-02-download-object-matrix-2026-12-31.csv`.
 - 13 additional D1 download IDs are not represented as /downloads/ URLs in the supplied export. They are not classified as broken solely because they are absent from that export.
 - 11 R2 objects have generic `application/octet-stream` metadata while D1/handler MIME is more specific. The handler sets the response Content-Type from D1, but actual HTTP headers were not verified.
 - Current D1 confirms the two enabled 301 redirects `/favicon.ico → /favicon.svg` and `/feed/ → /rss.xml`; no redirect-chain HTTP test was run.

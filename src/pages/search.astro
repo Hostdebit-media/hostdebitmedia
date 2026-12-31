@@ -1,6 +1,6 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
-import { getPublishedContent } from "../lib/content";
+import { getEffectiveContentType, getPublishedContent } from "../lib/content";
 export const prerender = true;
 const published = await getPublishedContent();
 const searchItems = published.map(({ data }) => ({

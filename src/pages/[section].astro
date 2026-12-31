@@ -108,7 +108,7 @@ const groups = config.groups.map((group) => ({
   ...group,
   entries: entries.filter(({ data }) => group.match.test([data.content.full_path, data.published_revision.title, data.published_revision.excerpt].join(" ").toLowerCase())),
 }));
-const ungrouped = entries.filter(({ data }) => !groups.some((group) => group.entries.some((entry) => entry.id === data.id)));
+const ungrouped = entries.filter(({ data }) => !groups.some((group) => group.entries.some((entry) => entry.data.content.full_path === data.content.full_path)));
 ---
 <SiteLayout title={config.title} description={config.description} canonical={`https://hostdebitmedia.com/${Astro.params.section}/`} ogType="website">
   <main class="listing-shell">

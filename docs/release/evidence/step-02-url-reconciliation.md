@@ -73,3 +73,10 @@ The job identifier is present only as a reference in the restoration manifest. N
 ## Safety boundary
 
 No Production Worker, Production D1, Production R2, Preview R2, DNS, or production configuration was modified. No redirect was created or changed. No URL was invented. Production approval remains false.
+
+
+## Owner confirmation (2026-12-31)
+
+The project owner explicitly confirmed in the conversation that they do not possess the original historical 81-URL export. This confirms that supplying the original file from the owner's current possession is not an available unblock path. It does not prove that no copy exists in any external system or third-party account. Step 02 therefore remains BLOCKED under the requested acceptance rule.
+
+A possible separately authorized fallback would be to build a **new current-state URL inventory** from the accessible Production sitemap, public internal-link crawl, existing 43 content snapshots, 29 download records, known templates, and redirect configuration. Such an inventory could support a new baseline and identify current route gaps, but it must be labelled a reconstructed/current-state baseline and must not be represented as the historical 81-URL list or as proof of historical parity.

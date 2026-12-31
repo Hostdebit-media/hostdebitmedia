@@ -41,13 +41,64 @@ export async function getStaticPaths() {
     },
   };
   const published = await getPublishedContent();
+  const templateCatalog = [
+    {
+      id: "template-client-approval-workflow-tracker",
+      data: {
+        content: { full_path: "/templates/client-approval-workflow-tracker/", content_type: "template" },
+        published_revision: {
+          title: "Client Approval Workflow Tracker Template for Agencies",
+          excerpt: "A free client approval CSV tracker: version, approver, decision date and evidence fields, a worked example, review wording and status rules for agencies.",
+        },
+      },
+    },
+    {
+      id: "template-client-intake",
+      data: {
+        content: { full_path: "/templates/client-intake/", content_type: "template" },
+        published_revision: {
+          title: "Client Intake Form Template for Small Agencies",
+          excerpt: "A free client intake form template for small agencies: 10 fields in six groups, the full question set, adaptation notes and a review checklist.",
+        },
+      },
+    },
+    {
+      id: "template-client-onboarding-questionnaire",
+      data: {
+        content: { full_path: "/templates/client-onboarding-questionnaire/", content_type: "template" },
+        published_revision: {
+          title: "Client Onboarding Questionnaire Template (Free Download)",
+          excerpt: "A free client onboarding questionnaire for small agencies: 17 prompts in seven sections, the full question set on the page and adaptation notes.",
+        },
+      },
+    },
+    {
+      id: "template-client-onboarding",
+      data: {
+        content: { full_path: "/templates/client-onboarding/", content_type: "template" },
+        published_revision: {
+          title: "Client Onboarding Excel Template With Owners and Deadlines",
+          excerpt: "A free client onboarding Excel template: a seven-column task sheet, 11 pre-written tasks, a filled fictional example, and rules for owners and evidence.",
+        },
+      },
+    },
+    {
+      id: "template-monthly-client-reporting",
+      data: {
+        content: { full_path: "/templates/monthly-client-reporting/", content_type: "template" },
+        published_revision: {
+          title: "Monthly Client Report Template (Free) + Checklist",
+          excerpt: "Copy a free monthly client report template with 12 checks, a performance table, next steps and a delivery record. Download the TXT file.",
+        },
+      },
+    },
+  ];
   return Object.entries(sections).map(([section, config]) => {
-    const entries = published.filter(({ data }) => {
-      if (section === "templates") {
-        return data.content.full_path.startsWith("/templates/");
-      }
-      return data.content.full_path.startsWith(config.pathPrefix ?? "/__none__/");
-    });
+    const entries = section === "templates"
+      ? templateCatalog
+      : published.filter(({ data }) =>
+          data.content.full_path.startsWith(config.pathPrefix ?? "/__none__/"),
+        );
     return { params: { section }, props: { section, config, entries } };
   });
 }

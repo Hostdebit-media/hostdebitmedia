@@ -16,8 +16,8 @@ const primary = [
 <header class="site-header">
   <div class="topic-bar">
     <div class="site-container topic-bar__inner">
-      <a class="brand" href="/" aria-label="Hostdebitmedia home">
-        <span class="brand__name">hostdebit<span>media</span></span>
+      <a class="brand" href="/" aria-label={isHomePage ? "Hostdebit Media home" : "hostdebitmedia home"}>
+        <span class="brand__name">{isHomePage ? <>Hostdebit <span>Media</span></> : <>hostdebit<span>media</span></>}</span>
         <span class="brand__tagline">THE AGENCY FIELD GUIDE</span>
       </a>
       <nav class="topic-nav" aria-label="Explore by topic">

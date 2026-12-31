@@ -17,9 +17,10 @@
     {
       "step": 2,
       "name": "Reconciliation 81 URL",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "evidence": [
-        "docs/release/evidence/step-02-url-reconciliation.md"
+        "docs/release/evidence/step-02-url-reconciliation.md",
+        "docs/release/current-url-baseline.md"
       ]
     },
     {
@@ -73,10 +74,10 @@
   ],
   "last_iteration": {
     "current_step": 2,
-    "status": "BLOCKED",
-    "branch_head": "47cc67e0122018b08cd8fa2f4e3735de439b00b4",
+    "status": "IN_PROGRESS",
+    "branch_head": "3ff6e3a28a68123a185d788c447fec5247fa19f0",
     "git_status": "UNAVAILABLE via connected GitHub API; no local git working tree/CLI session exposed",
-    "git_log": "GitHub repository tree, Actions artifacts/runs, code search, and route/migration documentation inspected. Owner confirmed original historical 81-URL export is not in their possession.",
+    "git_log": "Created reconstructed current-state URL baseline. Sitemap fetch blocked by web reader; public page sample readable; 43 snapshots and 29 download records are documented, but row-level paths and full 29-object mapping remain unresolved.",
     "production_changes": false,
     "production_approval": false
   }

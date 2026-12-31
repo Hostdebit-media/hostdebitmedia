@@ -13,6 +13,10 @@ async function checkPage(path, expected, forbidden = []) {
 }
 
 await checkPage("/contact/", ["mailto:contact@hostdebitmedia.com", "Editorial corrections"]);
+await checkPage("/start-here/", ["Better systems. Better client work.", "Agency Operations Toolkit"]);
+await checkPage("/software/", ["Software comparisons for small agencies."]);
+await checkPage("/workflows/", ["Agency workflows for better client work."]);
+await checkPage("/templates/", ["Templates and useful resources"]);
 const newsletter = await checkPage("/newsletter/", ["Subscriptions are not open", "No subscription form is active"]);
 const privacy = await checkPage("/newsletter/privacy/", ["not currently open", "does not collect email addresses for newsletter subscriptions"], ["Resend", "24 hours", "you subscribe to our newsletter"]);
 await checkPage("/advertise/", ["Not open yet", "not currently available"]);

@@ -64,6 +64,24 @@ for (const [slug, expectedSize, expectedMime, expectedFilename] of downloads) {
   }
 }
 
+// Verify the migration-side taxonomy is reflected in the homepage.
+try {
+  const homepageResponse = await fetch(new URL("/", base));
+  const homepage = await homepageResponse.text();
+  const taxonomy = {
+    status: homepageResponse.status === 200,
+    workflowGuides: /\\b22 guides\\b/.test(homepage),
+    softwareGuides: /\\b19 guides\\b/.test(homepage),
+    resources: /\\b2 resources\\b/.test(homepage)
+  };
+  console.log(JSON.stringify({homepageTaxonomy: taxonomy}));
+  if (Object.values(taxonomy).some(value => !value)) {
+    failures.push({path:"/",taxonomy});
+  }
+} catch (error) {
+  failures.push({path:"/",error:String(error),check:"homepage taxonomy"});
+}
+
 // Crawl same-origin HTML links. Query strings and fragments are discarded for route identity.
 const seeds = ["/","/start-here/","/software/","/workflows/","/templates/","/topics/"];
 const queue = [...seeds];

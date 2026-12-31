@@ -49,6 +49,18 @@ for (const name of names) {
   const description = attributeFromTag(html, /<meta\b(?=[^>]*\bname=["']description["'])[^>]*>/i, "content");
   const canonical = attributeFromTag(html, /<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>/i, "href");
   const robots = attributeFromTag(html, /<meta\b(?=[^>]*\bname=["']robots["'])[^>]*>/i, "content");
+  const ogTitle = attributeFromTag(html, /<meta\b(?=[^>]*\bproperty=["']og:title["'])[^>]*>/i, "content");
+  const ogDescription = attributeFromTag(html, /<meta\b(?=[^>]*\bproperty=["']og:description["'])[^>]*>/i, "content");
+  const ogUrl = attributeFromTag(html, /<meta\b(?=[^>]*\bproperty=["']og:url["'])[^>]*>/i, "content");
+  const ogImage = attributeFromTag(html, /<meta\b(?=[^>]*\bproperty=["']og:image["'])[^>]*>/i, "content");
+  const twitterCard = attributeFromTag(html, /<meta\b(?=[^>]*\bname=["']twitter:card["'])[^>]*>/i, "content");
+  const twitterTitle = attributeFromTag(html, /<meta\b(?=[^>]*\bname=["']twitter:title["'])[^>]*>/i, "content");
+  const twitterDescription = attributeFromTag(html, /<meta\b(?=[^>]*\bname=["']twitter:description["'])[^>]*>/i, "content");
+  const twitterImage = attributeFromTag(html, /<meta\b(?=[^>]*\bname=["']twitter:image["'])[^>]*>/i, "content");
+  const hasApprovedCover = Boolean(revision.image_id && html.includes(\`/media/editorial/\${revision.image_id}/\`));
+  const expectedOgTitle = seo.og_title?.trim() || expectedTitle;
+  const expectedOgDescription = seo.og_description?.trim() || expectedDescription;
+  const expectedTwitterCard = seo.twitter_card?.trim() || "summary";
   const jsonLdMatch = html.match(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/i);
   let jsonLdValid = true;
   if (seo.schema_json?.trim()) {
@@ -68,11 +80,18 @@ for (const name of names) {
     description: !expectedDescription || description === expectedDescription,
     canonical: canonical === expectedCanonical,
     previewNoindex: /noindex/i.test(robots) && /nofollow/i.test(robots),
+    openGraphTitle: ogTitle === expectedOgTitle,
+    openGraphDescription: !expectedOgDescription || ogDescription === expectedOgDescription,
+    openGraphUrl: ogUrl === expectedCanonical,
+    openGraphImage: hasApprovedCover ? Boolean(ogImage && ogImage === twitterImage) : !ogImage && !twitterImage,
+    twitterCard: twitterCard === expectedTwitterCard,
+    twitterTitle: twitterTitle === expectedOgTitle,
+    twitterDescription: !expectedOgDescription || twitterDescription === expectedOgDescription,
     sourceStructuredData: jsonLdValid,
   };
   checked++;
   if (Object.values(checks).some(value => !value)) {
-    failures.push({ path, status: response.status, checks, expected: { title: expectedTitle, h1: revision.title, canonical: expectedCanonical }, actual: { title, h1, description, canonical, robots } });
+    failures.push({ path, status: response.status, checks, expected: { title: expectedTitle, h1: revision.title, canonical: expectedCanonical }, actual: { title, h1, description, canonical, robots, ogTitle, ogDescription, ogUrl, ogImage, twitterCard, twitterTitle, twitterDescription, twitterImage } });
   }
 }
 console.log(JSON.stringify({ contentSnapshotCount: names.length, checked, failures: failures.length, details: failures }));

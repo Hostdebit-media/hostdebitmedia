@@ -44,6 +44,15 @@ The five legacy `unclassified` records now receive explicit display/listing type
 
 Expected public taxonomy after overrides: 19 commercial guides, 22 workflow guides, and 2 resource-library entries (43 total). This classification is a presentation/migration mapping, not a write-back to Production D1.
 
+### Record-level Preview parity verification (2026-12-31)
+
+- All 43 published snapshots were checked against their Preview routes.
+- 43/43 returned HTTP 200.
+- 43/43 passed title, H1, meta description, canonical URL and Preview `noindex,nofollow` checks.
+- The homepage category assertions passed: 19 commercial guides, 22 workflow guides and 2 resource-library entries.
+- A normalized text audit compared source `body_html` with the HTML rendered from `body_markdown`: 43/43 records compared, average source-word coverage 100%, zero records below 97%.
+- This verifies textual content parity between the two preserved source representations. It does not establish pixel-perfect visual parity, identical HTML markup, or image approval.
+
 ## Media and image review status
 
 Observed media records: 48.

@@ -49,6 +49,17 @@ for (const name of names) {
   const description = attributeFromTag(html, /<meta\b(?=[^>]*\bname=["']description["'])[^>]*>/i, "content");
   const canonical = attributeFromTag(html, /<link\b(?=[^>]*\brel=["']canonical["'])[^>]*>/i, "href");
   const robots = attributeFromTag(html, /<meta\b(?=[^>]*\bname=["']robots["'])[^>]*>/i, "content");
+  const jsonLdMatch = html.match(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/i);
+  let jsonLdValid = true;
+  if (seo.schema_json?.trim()) {
+    try {
+      const expectedSchema = JSON.parse(seo.schema_json);
+      const actualSchema = jsonLdMatch ? JSON.parse(jsonLdMatch[1]) : undefined;
+      jsonLdValid = JSON.stringify(actualSchema) === JSON.stringify(expectedSchema);
+    } catch {
+      jsonLdValid = !jsonLdMatch;
+    }
+  }
 
   const checks = {
     status: response.status === 200,
@@ -57,6 +68,7 @@ for (const name of names) {
     description: !expectedDescription || description === expectedDescription,
     canonical: canonical === expectedCanonical,
     previewNoindex: /noindex/i.test(robots) && /nofollow/i.test(robots),
+    sourceStructuredData: jsonLdValid,
   };
   checked++;
   if (Object.values(checks).some(value => !value)) {

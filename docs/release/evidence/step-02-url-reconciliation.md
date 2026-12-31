@@ -104,3 +104,41 @@ Evidence classification:
 Step 02 remains incomplete. The fallback baseline has been created, but a reliable live sitemap fetch, full link crawl, row-level 43-path export, complete 29-record/object reconciliation, and Preview matching are still required before Step 02 can be marked DONE.
 
 No Production Worker, D1, R2, Preview R2, DNS, secrets, or production configuration was modified. No deployment, merge, redirect mutation, or PR state change was performed.
+
+
+## Addendum — owner-provided 81-row current URL export (2026-12-31)
+
+The owner supplied `Markdown collé.md`. It contains **81 URL rows, 81 unique URL strings**. It is a current export dated 2026-12-31, not the missing original 2026-12-29 crawl artifact. The exact rows, timestamps and priorities are preserved in `docs/release/evidence/step-02-url-matrix-2026-12-31.csv`.
+
+### Reconciliation results
+
+- 43/43 source snapshot `content.full_path` values are present in the export.
+- 21/22 static paths in `src/pages/sitemap.xml.ts` are present. The missing static path is `/topics/`.
+- The export includes `/rss.xml`, which is a documented RSS route but is not part of the sitemap source's `staticPaths` array.
+- 16/16 download URLs in the export map to a published D1 download record, a handler entry in `src/pages/downloads/[slug].ts`, and an exact R2 object key.
+- The read-only D1 query returned 29 published downloads; the read-only Production R2 listing returned 29 objects. D1 key set = R2 key set (29/29); all 29 handler IDs exist; all 29 object sizes match handler expectations. Detailed row-level join: ` docs/release/evidence/step-02-download-object-matrix-2026-12-31.csv `.
+- 13 additional D1 download IDs are not represented as /downloads/ URLs in the supplied export. They are not classified as broken solely because they are absent from that export.
+- 11 R2 objects have generic `application/octet-stream` metadata while D1/handler MIME is more specific. The handler sets the response Content-Type from D1, but actual HTTP headers were not verified.
+- Current D1 confirms the two enabled 301 redirects `/favicon.ico → /favicon.svg` and `/feed/ → /rss.xml`; no redirect-chain HTTP test was run.
+
+### Category totals
+
+| Category | Count |
+|---|---:|
+| homepage | 1 |
+| rss | 1 |
+| topic | 3 |
+| software | 21 |
+| workflow | 24 |
+| template | 6 |
+| onboarding | 1 |
+| newsletter | 2 |
+| institutional | 6 |
+| download | 16 |
+| **Total** | **81** |
+
+### Remaining blocker
+
+The direct Production sitemap and robots endpoints, plus representative Preview routes, remained inaccessible through the available web reader. No reliable direct HTTP crawler was available in this iteration. HTTP status, redirect chain, canonical, robots, response MIME/headers and inbound-link count are therefore **not verified**. The matrix is a source/data reconciliation, not a completed runtime crawl. Keep Step 02 `IN_PROGRESS` until these checks are performed. The original historical 81-URL export remains unavailable.
+
+Safety: D1 and R2 were queried read-only; no writes, copies, deletes, Worker changes, deployment, merge or PR state change occurred.

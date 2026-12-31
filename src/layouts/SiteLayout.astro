@@ -12,6 +12,7 @@ interface Props {
   ogTitle?: string;
   ogDescription?: string;
   twitterCard?: string;
+  ogImage?: string;
 }
 const {
   title,
@@ -22,6 +23,7 @@ const {
   ogTitle,
   ogDescription,
   twitterCard = "summary",
+  ogImage,
 } = Astro.props;
 const absoluteCanonical = canonical || (Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined);
 const effectiveRobots = import.meta.env.PUBLIC_ROBOTS || robots;
@@ -40,8 +42,10 @@ const effectiveRobots = import.meta.env.PUBLIC_ROBOTS || robots;
     <meta property="og:title" content={ogTitle || title} />
     {description && <meta property="og:description" content={ogDescription || description} />}
     {absoluteCanonical && <meta property="og:url" content={absoluteCanonical} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content={twitterCard} />
     <meta name="twitter:title" content={ogTitle || title} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
     {description && <meta name="twitter:description" content={ogDescription || description} />}
     <slot name="head" />
   </head>

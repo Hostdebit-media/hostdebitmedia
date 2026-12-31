@@ -70,9 +70,9 @@ try {
   const homepage = await homepageResponse.text();
   const taxonomy = {
     status: homepageResponse.status === 200,
-    workflowGuides: /\\b22 guides\\b/.test(homepage),
-    softwareGuides: /\\b19 guides\\b/.test(homepage),
-    resources: /\\b2 resources\\b/.test(homepage)
+    workflowGuides: /\b22 guides\b/.test(homepage),
+    softwareGuides: /\b19 guides\b/.test(homepage),
+    resources: /\b2 resources\b/.test(homepage)
   };
   console.log(JSON.stringify({homepageTaxonomy: taxonomy}));
   if (Object.values(taxonomy).some(value => !value)) {

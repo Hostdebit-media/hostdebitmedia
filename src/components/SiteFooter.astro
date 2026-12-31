@@ -1,5 +1,6 @@
 ---
 const isNewsletterPage = Astro.url.pathname.startsWith("/newsletter/");
+const isHomePage = Astro.url.pathname === "/";
 const groups = [
   { title: "Explore", links: [
     ["Start here", "/start-here/"], ["Software", "/software/"], ["Workflows", "/workflows/"], ["Templates", "/templates/"], ["Search", "/search/"],
@@ -20,7 +21,7 @@ const groups = [
     <div class="footer-main">
       <div class="footer-brand">
         <a class="brand" href="/">
-          <span class="brand__name">hostdebit<span>media</span></span>
+          <span class="brand__name">{isHomePage ? <>Hostdebit <span>Media</span></> : <>hostdebit<span>media</span></>}</span>
         </a>
         <p>Thoughtful tools and practical workflows for the people behind small digital agencies.</p>
       </div>

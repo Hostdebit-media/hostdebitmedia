@@ -51,7 +51,7 @@ const { config, entries } = Astro.props;
       <div class="topic-list">
         {entries.map(({ data }) => (
           <article class="topic-card">
-            <p class="card-kicker">{data.content.content_type.replaceAll("-", " ")}</p>
+            <p class="card-kicker">{getEffectiveContentType(data.content).replaceAll("-", " ")}</p>
             <h2><a href={data.content.full_path}>{data.published_revision.title}</a></h2>
             <p>{data.published_revision.excerpt}</p>
             <a class="card-link" href={data.content.full_path}>Read the guide <span aria-hidden="true">↗</span></a>

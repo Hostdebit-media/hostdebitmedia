@@ -3,7 +3,7 @@ import { getPublishedContent } from "../lib/content";
 export const prerender = true;
 
 const staticPaths = [
-  "/", "/software/", "/workflows/", "/templates/", "/topics/",
+  "/", "/software/", "/workflows/", "/templates/",
   "/topics/client-onboarding/", "/topics/client-reporting/", "/topics/content-approvals/",
   "/templates/client-approval-workflow-tracker/", "/templates/client-intake/",
   "/templates/client-onboarding-questionnaire/", "/templates/client-onboarding/",

@@ -13,7 +13,7 @@ const downloads = {
   "agency-reporting-evaluation-protocol-v1": { key: "hostdebitmedia-reporting-evaluation-protocol-v1.txt", filename: "hostdebitmedia-reporting-evaluation-protocol-v1.txt", mime: "text/plain; charset=utf-8", size: 3952 },
   "agency-reporting-workload-sql-v1": { key: "hostdebitmedia-reporting-workload-reference-v1.sql", filename: "hostdebitmedia-reporting-workload-reference-v1.sql", mime: "text/plain; charset=utf-8", size: 1679 },
   "agency-reporting-workload-tco-v1": { key: "hostdebitmedia-reporting-workload-tco-v1.csv", filename: "hostdebitmedia-reporting-workload-tco-v1.csv", mime: "text/csv; charset=utf-8", size: 1250 },
-  "agency-workflow-sql-reference-tests-v1": { key: "agency-workflow-sql-reference-tests-v1.csv", filename: "hostdebitmedia-agency-workflow-sql-reference-tests-v1.csv", mime: "text/csv; charset=utf-8", size: 4059 },
+  "agency-workflow-sql-reference-tests-v1": { key: "agency-workflow-sql-reference-tests-v1.csv", filename: "hostdebitmedia-agency-workflow-sql-reference-tests-v1.csv", mime: "text/csv", size: 4059 },
   "client-approval-tracker-v1": { key: "client-approval-tracker-v1.csv", filename: "client-approval-tracker.csv", mime: "text/csv; charset=utf-8", size: 150 },
   "client-approval-tracker-v2": { key: "client-approval-tracker-v2.csv", filename: "client-approval-tracker-v2.csv", mime: "text/csv; charset=utf-8", size: 255 },
   "client-intake-form-v1": { key: "client-intake-v1.txt", filename: "client-intake-form-template.txt", mime: "text/plain; charset=utf-8", size: 2113 },

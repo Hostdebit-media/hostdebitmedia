@@ -1,6 +1,6 @@
 # Public routes inventory
 
-This inventory reflects routes observed during the earlier read-only review. It is a baseline to verify against the live public site and crawl data; dynamic content paths must be enumerated before migration sign-off.
+This inventory combines the earlier read-only route baseline with routes confirmed in the Astro implementation. It is not the complete 81-URL historical reconciliation; the original crawl export is still required to prove legacy URL parity.
 
 ## Observed public routes
 - /
@@ -28,6 +28,7 @@ This inventory reflects routes observed during the earlier read-only review. It 
 - /templates/digital-agency-client-intake-form
 - /templates/monthly-client-reporting
 - /tools/agency-software-cost-calculator
+- /topics/
 - /topics/[topic]
 - /workflows
 - /downloads/[id]

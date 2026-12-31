@@ -23,6 +23,7 @@ await checkPage("/advertise/", ["Not open yet", "not currently available"]);
 const search = await checkPage("/search/", ["site-search", "searchItems", "Search guides and resources"]);
 if (!/addEventListener\(["']input["']/.test(search)) failures.push({path:"/search/",error:"Client-side search input handler not found"});
 if (/<form\b/i.test(newsletter)) failures.push({path:"/newsletter/",error:"Newsletter form must remain disabled until a provider and consent flow are ready"});
+if (/href=["\']\/newsletter\/["\']/i.test(newsletter)) failures.push({path:"/newsletter/",error:"Inactive newsletter signup route must not be linked as a subscription CTA"});
 
 // Preview must be excluded both by robots.txt and page-level robots metadata.
 const robotsResponse = await fetch(new URL("/robots.txt", base));

@@ -167,7 +167,7 @@ const formatDate = (value?: string | null) => {
             {recent.map(({ data }) => (
               <article class="recent-item">
                 <div>
-                  <p class="card-kicker">{data.content.content_type.replaceAll("-", " ")}</p>
+                  <p class="card-kicker">{getEffectiveContentType(data.content).replaceAll("-", " ")}</p>
                   <h3><a href={data.content.full_path}>{data.published_revision.title}</a></h3>
                 </div>
                 <time>{formatDate(data.content.public_modified_at || data.content.published_at || data.published_revision.created_at)}</time>

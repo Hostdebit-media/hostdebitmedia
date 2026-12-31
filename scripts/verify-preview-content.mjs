@@ -1,5 +1,4 @@
 import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
 
 const base = process.env.PREVIEW_URL || "https://hostdebitmedia-preview.hdmd.workers.dev";
 const directory = new URL("../migration/source-content/", import.meta.url);
@@ -28,7 +27,7 @@ function attributeFromTag(html, tagPattern, attribute) {
 const failures = [];
 let checked = 0;
 for (const name of names) {
-  const snapshot = JSON.parse(await readFile(join(new URL(directory), name), "utf8"));
+  const snapshot = JSON.parse(await readFile(new URL(name, directory), "utf8"));
   const { content, published_revision: revision, seo } = snapshot;
   if (content.status !== "published") continue;
   const path = content.full_path;

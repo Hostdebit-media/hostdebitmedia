@@ -4,42 +4,42 @@ import { getPublishedContent } from "../lib/content";
 
 export const prerender = true;
 
-const sections = {
-  software: {
-    title: "Software comparisons for small agencies.",
-    description: "Compare software, understand pricing and explore alternatives for client onboarding, reporting, approvals and everyday agency operations.",
-    eyebrow: "TOOLS FOR THE WAY YOU WORK",
-    pathPrefix: "/software/",
-    groups: [
-      { title: "Tools for client onboarding", description: "Compare intake, client portal and onboarding software for getting new client work started.", match: /onboard|intake|client-portal|portal/ },
-      { title: "Tools for client reporting", description: "Explore reporting platforms, pricing models and software choices for communicating client results.", match: /report|analytics|dashboard|seo/ },
-      { title: "Tools for content approvals", description: "Find software comparisons for reviewing feedback, managing revisions and securing client sign-off.", match: /approv|content|review|filestage|ziflow/ },
-      { title: "Automation and integrations", description: "Compare automation platforms and understand which approach fits your agency workflows.", match: /automation|make|zapier|n8n|integrat/ },
-      { title: "Software for running your agency", description: "Practical guidance for choosing an agency software stack, client portals and everyday operational tools.", match: /agency-stack|agency-software|operations|calculator/ },
-    ],
-  },
-  workflows: {
-    title: "Agency workflows for better client work.",
-    description: "Build repeatable ways to welcome clients, gather information, report progress and make approval decisions. Each guide helps your team clarify the next action, the owner and the handoff.",
-    eyebrow: "MAKE THE WORK FLOW",
-    pathPrefix: "/workflows/",
-    groups: [
-      { title: "Client onboarding", description: "Turn a signed agreement into a well-run project.", match: /onboard|intake|kickoff|client-portal/ },
-      { title: "Client reporting", description: "Make progress reports support better conversations.", match: /report|analytics/ },
-      { title: "Content approvals", description: "Keep feedback and client sign-off moving.", match: /approv|content-calendar|feedback|creative-brief/ },
-      { title: "Across the work", description: "Additional guides that support more than one part of the agency workflow.", match: /sign-off|welcome|communication|handoff|offboard|audit|scope|research/ },
-    ],
-  },
-  templates: {
-    title: "Templates and useful resources",
-    description: "Practical starting points, checklists and resources for organising everyday agency work.",
-    eyebrow: "PUT IDEAS INTO PRACTICE",
-    pathPrefix: null,
-    groups: [{ title: "Templates and resources", description: "Ready-to-edit resources for recurring agency work.", match: /.*/ }],
-  },
-};
 
 export async function getStaticPaths() {
+  const sections = {
+    software: {
+      title: "Software comparisons for small agencies.",
+      description: "Compare software, understand pricing and explore alternatives for client onboarding, reporting, approvals and everyday agency operations.",
+      eyebrow: "TOOLS FOR THE WAY YOU WORK",
+      pathPrefix: "/software/",
+      groups: [
+        { title: "Tools for client onboarding", description: "Compare intake, client portal and onboarding software for getting new client work started.", match: /onboard|intake|client-portal|portal/ },
+        { title: "Tools for client reporting", description: "Explore reporting platforms, pricing models and software choices for communicating client results.", match: /report|analytics|dashboard|seo/ },
+        { title: "Tools for content approvals", description: "Find software comparisons for reviewing feedback, managing revisions and securing client sign-off.", match: /approv|content|review|filestage|ziflow/ },
+        { title: "Automation and integrations", description: "Compare automation platforms and understand which approach fits your agency workflows.", match: /automation|make|zapier|n8n|integrat/ },
+        { title: "Software for running your agency", description: "Practical guidance for choosing an agency software stack, client portals and everyday operational tools.", match: /agency-stack|agency-software|operations|calculator/ },
+      ],
+    },
+    workflows: {
+      title: "Agency workflows for better client work.",
+      description: "Build repeatable ways to welcome clients, gather information, report progress and make approval decisions. Each guide helps your team clarify the next action, the owner and the handoff.",
+      eyebrow: "MAKE THE WORK FLOW",
+      pathPrefix: "/workflows/",
+      groups: [
+        { title: "Client onboarding", description: "Turn a signed agreement into a well-run project.", match: /onboard|intake|kickoff|client-portal/ },
+        { title: "Client reporting", description: "Make progress reports support better conversations.", match: /report|analytics/ },
+        { title: "Content approvals", description: "Keep feedback and client sign-off moving.", match: /approv|content-calendar|feedback|creative-brief/ },
+        { title: "Across the work", description: "Additional guides that support more than one part of the agency workflow.", match: /sign-off|welcome|communication|handoff|offboard|audit|scope|research/ },
+      ],
+    },
+    templates: {
+      title: "Templates and useful resources",
+      description: "Practical starting points, checklists and resources for organising everyday agency work.",
+      eyebrow: "PUT IDEAS INTO PRACTICE",
+      pathPrefix: null,
+      groups: [{ title: "Templates and resources", description: "Ready-to-edit resources for recurring agency work.", match: /.*/ }],
+    },
+  };
   const published = await getPublishedContent();
   return Object.entries(sections).map(([section, config]) => {
     const entries = published.filter(({ data }) => {

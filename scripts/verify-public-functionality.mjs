@@ -12,18 +12,19 @@ async function checkPage(path, expected, forbidden = []) {
   return html;
 }
 
+const home = await checkPage("/", ["Hostdebit Media — The Agency Field Guide", "Follow the RSS feed"], ["Explore the newsletter ↗"]);
 await checkPage("/contact/", ["mailto:contact@hostdebitmedia.com", "Editorial corrections"]);
 await checkPage("/start-here/", ["Better systems. Better client work.", "Agency Operations Toolkit", "Follow the RSS feed"], ["Get the newsletter"]);
 await checkPage("/software/", ["Software comparisons for small agencies."]);
 await checkPage("/workflows/", ["Agency workflows for better client work."]);
 await checkPage("/templates/", ["Templates and useful resources"]);
 const newsletter = await checkPage("/newsletter/", ["Subscriptions are not open", "No subscription form is active"]);
-const privacy = await checkPage("/newsletter/privacy/", ["not currently open", "does not collect email addresses for newsletter subscriptions"], ["Resend", "24 hours", "you subscribe to our newsletter"]);
+await checkPage("/newsletter/privacy/", ["not currently open", "does not collect email addresses for newsletter subscriptions"], ["Resend", "24 hours", "you subscribe to our newsletter"]);
 await checkPage("/advertise/", ["Not open yet", "not currently available"]);
 const search = await checkPage("/search/", ["site-search", "searchItems", "Search guides and resources"]);
 if (!/addEventListener\(["']input["']/.test(search)) failures.push({path:"/search/",error:"Client-side search input handler not found"});
 if (/<form\b/i.test(newsletter)) failures.push({path:"/newsletter/",error:"Newsletter form must remain disabled until a provider and consent flow are ready"});
-if (/href=["\']\/newsletter\/["\']/i.test(newsletter)) failures.push({path:"/newsletter/",error:"Inactive newsletter signup route must not be linked as a subscription CTA"});
+if (/href=["']\/newsletter\/["']/i.test(newsletter)) failures.push({path:"/newsletter/",error:"Inactive newsletter signup route must not be linked as a subscription CTA"});
 
 // Preview must be excluded both by robots.txt and page-level robots metadata.
 const robotsResponse = await fetch(new URL("/robots.txt", base));
@@ -37,19 +38,21 @@ const robotsResult = {
 console.log(JSON.stringify(robotsResult));
 if (robotsResponse.status !== 200 || !robotsResult.disallowAll || robotsResult.hasProductionSitemap) failures.push(robotsResult);
 
-// Sitemap and RSS must be valid XML and expose the migrated public content.
+// Sitemap and RSS must be valid XML and expose migrated public content.
 const [sitemapResponse, rssResponse] = await Promise.all([
   fetch(new URL("/sitemap.xml", base)),
   fetch(new URL("/rss.xml", base)),
 ]);
 const [sitemapXml, rssXml] = await Promise.all([sitemapResponse.text(), rssResponse.text()]);
-const sitemapUrls = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+const sitemapUrls = [...sitemapXml.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/gi)].map(match => match[1].trim());
 const rssItems = [...rssXml.matchAll(/<item>\s*([\s\S]*?)\s*<\/item>/g)];
 const seoResult = {
   sitemapStatus: sitemapResponse.status,
   sitemapXml: /^<\?xml[\s\S]*<urlset\b/i.test(sitemapXml),
   sitemapCount: sitemapUrls.length,
-  sitemapUsesCanonicalHost: sitemapUrls.every(url => url.startsWith("https://hostdebitmedia.com/")),
+  sitemapUsesCanonicalHost: sitemapUrls.every(url => {
+    try { return new URL(url).origin === "https://hostdebitmedia.com"; } catch { return false; }
+  }),
   rssStatus: rssResponse.status,
   rssXml: /^<\?xml[\s\S]*<rss\b/i.test(rssXml),
   rssItemCount: rssItems.length,
@@ -57,14 +60,25 @@ const seoResult = {
 };
 console.log(JSON.stringify(seoResult));
 
-// Every sitemap URL must resolve directly and declare itself as canonical.
+// Test each production sitemap URL against the corresponding path on Preview.
+// This deliberately avoids requesting the live production host from CI.
+const previewBase = new URL(base);
 const sitemapChecks = await Promise.all(sitemapUrls.map(async (url) => {
   try {
-    const response = await fetch(url, { redirect: "manual" });
+    const productionUrl = new URL(url);
+    if (productionUrl.origin !== "https://hostdebitmedia.com") {
+      return { url, error: "Unexpected sitemap hostname", actualOrigin: productionUrl.origin };
+    }
+    const previewUrl = new URL(productionUrl.pathname + productionUrl.search, previewBase);
+    const response = await fetch(previewUrl);
     const html = response.headers.get("content-type")?.includes("text/html") ? await response.text() : "";
-    const canonical = html.match(/<link\\s+rel=["']canonical["']\\s+href=["']([^"']+)["']/i)?.[1] || null;
-    const robots = html.match(/<meta\\s+name=["']robots["']\\s+content=["']([^"']+)["']/i)?.[1] || "";
-    return { url, status: response.status, canonical, robots };
+    const linkTags = [...html.matchAll(/<link\b[^>]*>/gi)].map(match => match[0]);
+    const canonicalTag = linkTags.find(tag => /\brel=["']canonical["']/i.test(tag));
+    const canonical = canonicalTag?.match(/\bhref=["']([^"']+)["']/i)?.[1] || null;
+    const metaTags = [...html.matchAll(/<meta\b[^>]*>/gi)].map(match => match[0]);
+    const robotsTag = metaTags.find(tag => /\bname=["']robots["']/i.test(tag));
+    const robots = robotsTag?.match(/\bcontent=["']([^"']+)["']/i)?.[1] || "";
+    return { url, previewUrl: previewUrl.toString(), status: response.status, canonical, robots };
   } catch (error) {
     return { url, error: String(error) };
   }
@@ -75,7 +89,12 @@ const sitemapFailures = sitemapChecks.filter(item =>
 console.log(JSON.stringify({ sitemapDestinationCount: sitemapChecks.length, sitemapDestinationFailures: sitemapFailures }));
 if (sitemapFailures.length) failures.push({ sitemapDestinationFailures: sitemapFailures });
 
-// Verify baseline security headers on representative public routes.
+if (seoResult.sitemapStatus !== 200 || !seoResult.sitemapXml || !seoResult.sitemapCount || !seoResult.sitemapUsesCanonicalHost ||
+    seoResult.rssStatus !== 200 || !seoResult.rssXml || !seoResult.rssItemCount || !seoResult.rssHasChannelTitle) {
+  failures.push({ seoResult });
+}
+
+// Check security headers on both prerendered static assets and Worker-rendered responses.
 for (const path of ["/", "/start-here/", "/search/", "/downloads/agency-operations-toolkit-v2/"]) {
   const response = await fetch(new URL(path, base));
   const headers = response.headers;
@@ -95,20 +114,10 @@ for (const path of ["/", "/start-here/", "/search/", "/downloads/agency-operatio
       !security.permissionsPolicy || !security.hsts || !security.csp) failures.push({ security });
 }
 
-if (seoResult.sitemapStatus !== 200 || !seoResult.sitemapXml || !seoResult.sitemapCount || !seoResult.sitemapUsesCanonicalHost ||
-    seoResult.rssStatus !== 200 || !seoResult.rssXml || !seoResult.rssItemCount || !seoResult.rssHasChannelTitle) {
-  failures.push({ seoResult });
-}
-
 // Preserve the two redirects present in the historical production D1 inventory.
 for (const [path, destination] of [["/favicon.ico", "/favicon.svg"], ["/feed/", "/rss.xml"]]) {
   const response = await fetch(new URL(path, base), { redirect: "manual" });
-  const result = {
-    path,
-    status: response.status,
-    location: response.headers.get("location"),
-    expectedLocation: destination,
-  };
+  const result = { path, status: response.status, location: response.headers.get("location"), expectedLocation: destination };
   console.log(JSON.stringify(result));
   if (response.status !== 301 || result.location !== destination) failures.push(result);
 }

@@ -3,6 +3,19 @@ import type { APIRoute } from "astro";
 export const prerender = false;
 
 const downloads = {
+  "planable-recurpost-cost-scenarios-v1": { file: "planable-recurpost-cost-scenarios-v1.csv", disposition: "attachment" },
+  "agency-workflow-sql-reference-tests-v1": { file: "agency-workflow-sql-reference-tests-v1.csv", disposition: "attachment" },
+  "agency-reporting-workload-sql-v1": { file: "agency-reporting-workload-sql-v1.sql", disposition: "attachment" },
+  "agency-reporting-evaluation-protocol-v1": { file: "agency-reporting-evaluation-protocol-v1.txt", disposition: "attachment" },
+  "digital-agency-client-intake-v2": { file: "digital-agency-client-intake-v2.txt", disposition: "attachment" },
+  "client-onboarding-email-template-v1": { file: "client-onboarding-email-template-v1.txt", disposition: "attachment" },
+  "agency-onboarding-trigger-tests-v1": { file: "agency-onboarding-trigger-tests-v1.csv", disposition: "attachment" },
+  "agency-reporting-dashboard-v1": { file: "agency-reporting-dashboard-v1.html", disposition: "inline" },
+  "client-sign-off-template-v1": { file: "client-sign-off-template-v1.txt", disposition: "attachment" },
+  "agency-acceptance-gate-tests-v1": { file: "agency-acceptance-gate-tests-v1.csv", disposition: "attachment" },
+  "client-welcome-packet-template-v1": { file: "client-welcome-packet-template-v1.txt", disposition: "attachment" },
+  "website-content-checklist-xlsx-v1": { file: "website-content-checklist-xlsx-v1.xlsx", disposition: "attachment" },
+  "website-content-checklist-template-v1": { file: "website-content-checklist-template-v1.txt", disposition: "attachment" },
   "agency-operations-toolkit-v2": {
     file: "agency-operations-toolkit-v2.xlsx",
     disposition: "attachment",

@@ -1,7 +1,7 @@
 ---
 import MarkdownIt from "markdown-it";
 import SiteLayout from "../layouts/SiteLayout.astro";
-import { getPublishedContent } from "../lib/content";
+import { getEffectiveContentType, getPublishedContent } from "../lib/content";
 import { getApprovedEditorialImage } from "../lib/media";
 
 export const prerender = true;

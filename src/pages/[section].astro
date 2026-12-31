@@ -131,7 +131,7 @@ const ungrouped = entries.filter(({ data }) => !groups.some((group) => group.ent
           <div class="listing-grid">
             {group.entries.map(({ data }) => (
               <article class="listing-card">
-                <p class="card-kicker">{data.content.content_type.replaceAll("-", " ")}</p>
+                <p class="card-kicker">{getEffectiveContentType(data.content).replaceAll("-", " ")}</p>
                 <h3><a href={data.content.full_path}>{data.published_revision.title}</a></h3>
                 <p>{data.published_revision.excerpt}</p>
                 <a class="card-link" href={data.content.full_path}>Read the guide <span aria-hidden="true">↗</span></a>
@@ -140,7 +140,7 @@ const ungrouped = entries.filter(({ data }) => !groups.some((group) => group.ent
           </div>
         </section>
       ))}
-      {ungrouped.length > 0 && <section class="listing-group"><header class="group-heading"><h2>More guides</h2></header><div class="listing-grid">{ungrouped.map(({ data }) => <article class="listing-card"><p class="card-kicker">{data.content.content_type.replaceAll("-", " ")}</p><h3><a href={data.content.full_path}>{data.published_revision.title}</a></h3><p>{data.published_revision.excerpt}</p><a class="card-link" href={data.content.full_path}>Read the guide ↗</a></article>)}</div></section>}
+      {ungrouped.length > 0 && <section class="listing-group"><header class="group-heading"><h2>More guides</h2></header><div class="listing-grid">{ungrouped.map(({ data }) => <article class="listing-card"><p class="card-kicker">{getEffectiveContentType(data.content).replaceAll("-", " ")}</p><h3><a href={data.content.full_path}>{data.published_revision.title}</a></h3><p>{data.published_revision.excerpt}</p><a class="card-link" href={data.content.full_path}>Read the guide ↗</a></article>)}</div></section>}
       {entries.length === 0 && <p>No published resources are currently available in this section.</p>}
       {section === "software" && <p class="method-link">How we evaluate: <a href="/how-we-test/">Read our methodology ↗</a></p>}
     </div>

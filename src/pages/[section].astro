@@ -44,8 +44,7 @@ export async function getStaticPaths() {
   return Object.entries(sections).map(([section, config]) => {
     const entries = published.filter(({ data }) => {
       if (section === "templates") {
-        const searchable = [data.content.full_path, data.published_revision.title, data.published_revision.excerpt].join(" ").toLowerCase();
-        return data.content.content_type === "resource-library" || /template|checklist|tracker|calculator|toolkit|worksheet/.test(searchable);
+        return data.content.full_path.startsWith("/templates/");
       }
       return data.content.full_path.startsWith(config.pathPrefix ?? "/__none__/");
     });

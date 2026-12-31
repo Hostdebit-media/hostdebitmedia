@@ -1,4 +1,5 @@
 ---
+const isNewsletterPage = Astro.url.pathname.startsWith("/newsletter/");
 const groups = [
   { title: "Explore", links: [
     ["Start here", "/start-here/"], ["Software", "/software/"], ["Workflows", "/workflows/"], ["Templates", "/templates/"], ["Search", "/search/"],
@@ -26,7 +27,7 @@ const groups = [
       {groups.map((group) => (
         <nav class="footer-group" aria-label={group.title}>
           <h2>{group.title}</h2>
-          {group.links.map(([label, href]) => <a href={href}>{label}</a>)}
+          {group.links.filter(([label, href]) => !(isNewsletterPage && href === "/newsletter/")).map(([label, href]) => <a href={href}>{label}</a>)}
         </nav>
       ))}
     </div>

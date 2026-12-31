@@ -83,3 +83,22 @@ export function getSeoMetadata(snapshot: ContentSnapshotData) {
 export function getSourceHtml(snapshot: ContentSnapshotData): string {
   return snapshot.published_revision.body_html;
 }
+
+
+/**
+ * Explicit migration-side taxonomy for legacy published records whose source
+ * content_type is "unclassified". Source snapshots remain immutable.
+ */
+const contentTypeOverrides: Record<string, string> = {
+  "/software/planable-vs-recurpost/": "commercial-guide",
+  "/workflows/client-onboarding-email-template/": "workflow-guide",
+  "/workflows/client-sign-off-template/": "workflow-guide",
+  "/workflows/client-welcome-packet-template/": "workflow-guide",
+  "/workflows/website-content-checklist-template/": "workflow-guide",
+};
+
+export function getEffectiveContentType(
+  content: Pick<ContentSnapshotData["content"], "full_path" | "content_type">,
+): string {
+  return contentTypeOverrides[content.full_path] ?? content.content_type;
+}

@@ -43,6 +43,11 @@ jobs:
         env:
           PREVIEW_URL: https://hostdebitmedia-preview.hdmd.workers.dev
         run: node scripts/verify-preview-downloads.mjs
+      - name: Verify all 43 published content snapshots against Preview
+        if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
+        env:
+          PREVIEW_URL: https://hostdebitmedia-preview.hdmd.workers.dev
+        run: node scripts/verify-preview-content.mjs
       - name: Explain missing Cloudflare credential
         if: ${{ env.CLOUDFLARE_API_TOKEN == '' }}
         run: echo 'Preview build passed, but deployment and live tests were skipped because CLOUDFLARE_API_TOKEN is not configured.'

@@ -15,7 +15,22 @@ const downloads = [
   ["agency-acceptance-gate-tests-v1",756,"text/csv","attachment"],
   ["client-welcome-packet-template-v1",2384,"text/plain","attachment"],
   ["website-content-checklist-xlsx-v1",7586,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","attachment"],
-  ["website-content-checklist-template-v1",595,"text/plain","attachment"]
+  ["website-content-checklist-template-v1",595,"text/plain","attachment"],
+  ["agency-operations-toolkit-v2",31266,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","attachment"],
+  ["client-intake-form-v2",2556,"text/plain","attachment"],
+  ["client-onboarding-questionnaire-v2",2366,"text/plain","attachment"],
+  ["onboarding-checklist-v1",5763,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","attachment"],
+  ["client-intake-form-v1",2113,"text/plain","attachment"],
+  ["client-onboarding-questionnaire-v1",1707,"text/plain","attachment"],
+  ["monthly-client-reporting-v2",2339,"text/plain","attachment"],
+  ["monthly-client-reporting-v1",1792,"text/plain","attachment"],
+  ["client-approval-tracker-v2",255,"text/csv","attachment"],
+  ["client-approval-tracker-v1",150,"text/csv","attachment"],
+  ["agency-operations-calculators-v1",9643,"text/html","inline"],
+  ["agency-reporting-cost-calculator-v1",6908,"text/html","inline"],
+  ["agency-operations-calculator-tests-v1",1742,"text/csv","attachment"],
+  ["agency-reporting-workload-tco-v1",1250,"text/csv","attachment"],
+  ["independent-agency-workflow-test-results-v1",4068,"text/csv","attachment"]
 ];
 
 const failures = [];

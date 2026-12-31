@@ -50,6 +50,14 @@
 - Five additional primary media records are not referenced by the 43 published revisions, and the extra fallback object is not used by the approved public pages. Their migration remains out of scope until their usage is established.
 - No production R2 objects, metadata, D1 rows, or review states were changed.
 
+### Editorial media integrity verification (2026-12-31)
+
+- Fresh R2 listing confirms 49 editorial objects in Production and 37 objects in Preview.
+- All 37 Preview objects have exact matching Production keys and byte counts.
+- SHA-256 comparison of source and Preview bytes: 37/37 identical; no mismatches.
+- The 12 non-copied objects are accounted for as six published-page image exceptions (five pending review and one without a review record), five media records not referenced by the 43 published revisions, and one unreviewed fallback object.
+- No pending or unreviewed media was copied into Preview. No Production object or review state was modified.
+
 ## 3. Image review exceptions
 
 The following six published pages reference images that are not approved in the image-review registry:

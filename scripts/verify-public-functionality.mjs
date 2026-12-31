@@ -13,7 +13,7 @@ async function checkPage(path, expected, forbidden = []) {
 }
 
 await checkPage("/contact/", ["mailto:contact@hostdebitmedia.com", "Editorial corrections"]);
-await checkPage("/start-here/", ["Better systems. Better client work.", "Agency Operations Toolkit"]);
+await checkPage("/start-here/", ["Better systems. Better client work.", "Agency Operations Toolkit", "Follow the RSS feed"], ["Get the newsletter"]);
 await checkPage("/software/", ["Software comparisons for small agencies."]);
 await checkPage("/workflows/", ["Agency workflows for better client work."]);
 await checkPage("/templates/", ["Templates and useful resources"]);
@@ -55,6 +55,45 @@ const seoResult = {
   rssHasChannelTitle: /<title>Hostdebit Media<\/title>/.test(rssXml),
 };
 console.log(JSON.stringify(seoResult));
+
+// Every sitemap URL must resolve directly and declare itself as canonical.
+const sitemapChecks = await Promise.all(sitemapUrls.map(async (url) => {
+  try {
+    const response = await fetch(url, { redirect: "manual" });
+    const html = response.headers.get("content-type")?.includes("text/html") ? await response.text() : "";
+    const canonical = html.match(/<link\\s+rel=["']canonical["']\\s+href=["']([^"']+)["']/i)?.[1] || null;
+    const robots = html.match(/<meta\\s+name=["']robots["']\\s+content=["']([^"']+)["']/i)?.[1] || "";
+    return { url, status: response.status, canonical, robots };
+  } catch (error) {
+    return { url, error: String(error) };
+  }
+}));
+const sitemapFailures = sitemapChecks.filter(item =>
+  item.status !== 200 || item.canonical !== item.url || /noindex/i.test(item.robots) || item.error
+);
+console.log(JSON.stringify({ sitemapDestinationCount: sitemapChecks.length, sitemapDestinationFailures: sitemapFailures }));
+if (sitemapFailures.length) failures.push({ sitemapDestinationFailures: sitemapFailures });
+
+// Verify baseline security headers on representative public routes.
+for (const path of ["/", "/start-here/", "/search/", "/downloads/agency-operations-toolkit-v2/"]) {
+  const response = await fetch(new URL(path, base));
+  const headers = response.headers;
+  const csp = headers.get("content-security-policy") || "";
+  const security = {
+    path,
+    status: response.status,
+    nosniff: headers.get("x-content-type-options") === "nosniff",
+    frameOptions: headers.get("x-frame-options") === "DENY",
+    referrerPolicy: headers.get("referrer-policy") === "strict-origin-when-cross-origin",
+    permissionsPolicy: headers.get("permissions-policy") === "camera=(), microphone=(), geolocation=()",
+    hsts: /max-age=31536000/.test(headers.get("strict-transport-security") || ""),
+    csp: ["default-src 'self'", "object-src 'none'", "frame-ancestors 'none'"].every(value => csp.includes(value)),
+  };
+  console.log(JSON.stringify(security));
+  if (response.status !== 200 || !security.nosniff || !security.frameOptions || !security.referrerPolicy ||
+      !security.permissionsPolicy || !security.hsts || !security.csp) failures.push({ security });
+}
+
 if (seoResult.sitemapStatus !== 200 || !seoResult.sitemapXml || !seoResult.sitemapCount || !seoResult.sitemapUsesCanonicalHost ||
     seoResult.rssStatus !== 200 || !seoResult.rssXml || !seoResult.rssItemCount || !seoResult.rssHasChannelTitle) {
   failures.push({ seoResult });

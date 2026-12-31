@@ -26,29 +26,29 @@ const robotsBody = await robotsResponse.text();
 const robotsResult = {
   path: "/robots.txt",
   status: robotsResponse.status,
-  disallowAll: /User-agent:\s*\\*\\s*Disallow:\s*\\//i.test(robotsBody),
-  hasProductionSitemap: /Sitemap:\\s*https:\\/\\/hostdebitmedia\\.com\\/sitemap\\.xml/i.test(robotsBody),
+  disallowAll: /User-agent:\s*\*\s*Disallow:\s*\//i.test(robotsBody),
+  hasProductionSitemap: /Sitemap:\s*https:\/\/hostdebitmedia\.com\/sitemap\.xml/i.test(robotsBody),
 };
 console.log(JSON.stringify(robotsResult));
 if (robotsResponse.status !== 200 || !robotsResult.disallowAll || robotsResult.hasProductionSitemap) failures.push(robotsResult);
 
-// Sitemap and RSS must be valid XML and include the migrated public content.
+// Sitemap and RSS must be valid XML and expose the migrated public content.
 const [sitemapResponse, rssResponse] = await Promise.all([
   fetch(new URL("/sitemap.xml", base)),
   fetch(new URL("/rss.xml", base)),
 ]);
 const [sitemapXml, rssXml] = await Promise.all([sitemapResponse.text(), rssResponse.text()]);
-const sitemapUrls = [...sitemapXml.matchAll(/<loc>([^<]+)<\\/loc>/g)].map(match => match[1]);
-const rssItems = [...rssXml.matchAll(/<item>\\s*([\\s\\S]*?)\\s*<\\/item>/g)];
+const sitemapUrls = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+const rssItems = [...rssXml.matchAll(/<item>\s*([\s\S]*?)\s*<\/item>/g)];
 const seoResult = {
   sitemapStatus: sitemapResponse.status,
-  sitemapXml: /^<\\?xml[\\s\\S]*<urlset\\b/i.test(sitemapXml),
+  sitemapXml: /^<\?xml[\s\S]*<urlset\b/i.test(sitemapXml),
   sitemapCount: sitemapUrls.length,
   sitemapUsesCanonicalHost: sitemapUrls.every(url => url.startsWith("https://hostdebitmedia.com/")),
   rssStatus: rssResponse.status,
-  rssXml: /^<\\?xml[\\s\\S]*<rss\\b/i.test(rssXml),
+  rssXml: /^<\?xml[\s\S]*<rss\b/i.test(rssXml),
   rssItemCount: rssItems.length,
-  rssHasChannelTitle: /<title>Hostdebit Media<\\/title>/.test(rssXml),
+  rssHasChannelTitle: /<title>Hostdebit Media<\/title>/.test(rssXml),
 };
 console.log(JSON.stringify(seoResult));
 if (seoResult.sitemapStatus !== 200 || !seoResult.sitemapXml || !seoResult.sitemapCount || !seoResult.sitemapUsesCanonicalHost ||

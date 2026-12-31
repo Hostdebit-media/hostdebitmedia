@@ -1,5 +1,6 @@
 ---
 const isNewsletterPage = Astro.url.pathname.startsWith("/newsletter/");
+const isHomePage = Astro.url.pathname === "/";
 const topics = [
   { label: "Client onboarding", href: "/topics/client-onboarding/" },
   { label: "Client reporting", href: "/topics/client-reporting/" },
@@ -37,7 +38,7 @@ const primary = [
       <details class="mobile-menu">
         <summary aria-label="Open navigation menu"><span></span><span></span><span></span></summary>
         <nav aria-label="Mobile navigation">
-          <p class="eyebrow">Explore Hostdebitmedia</p>
+          <p class="eyebrow">Explore {isHomePage ? "Hostdebit Media" : "Hostdebitmedia"}</p>
           {primary.map((item) => <a href={item.href}>{item.label}</a>)}
           <p class="eyebrow">By topic</p>
           {topics.map((topic) => <a href={topic.href}>{topic.label}</a>)}

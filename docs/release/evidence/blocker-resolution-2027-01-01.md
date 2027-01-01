@@ -70,7 +70,7 @@ What exists is an **owner-provided 81-row current URL export** (2026-12-31) pres
 | `npm run test:schema` | **6/6 pass** |
 | `npm run check` | **0 errors, 0 warnings, 0 hints** (55 files) |
 | `npm run build` | **Complete** |
-| GitHub Actions (final SHA) | recorded after the terminal commit of this round; see session transcript and the run on `arena/f3cb2cd1-hostdebitmedia` |
+| GitHub Actions (final SHA) | **Validate Astro application run 53150562341 — completed/success** on terminal commit `4fce74c7e492cff67dbba6e5ce05f1fb258542a9` (https://github.com/Hostdebit-media/hostdebitmedia/actions/runs/53150562341) |
 
 ## Final verdict
 

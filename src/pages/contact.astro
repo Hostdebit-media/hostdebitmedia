@@ -2,9 +2,23 @@
 import StaticPage from "../components/StaticPage.astro";
 
 const runtimeEnv = (Astro.locals as unknown as {
-  runtime?: { env?: { CONTACT_ENABLED?: string; TURNSTILE_SITE_KEY?: string } };
+  runtime?: { env?: {
+    CONTACT_ENABLED?: string;
+    CONTACT_TO_EMAIL?: string;
+    RESEND_FROM_EMAIL?: string;
+    RESEND_API_KEY?: string;
+    TURNSTILE_SITE_KEY?: string;
+    TURNSTILE_SECRET_KEY?: string;
+    LEAD_LIMITER?: unknown;
+  } };
 }).runtime?.env;
-const contactEnabled = runtimeEnv?.CONTACT_ENABLED === "true" && Boolean(runtimeEnv?.TURNSTILE_SITE_KEY);
+const contactEnabled = runtimeEnv?.CONTACT_ENABLED === "true" &&
+  Boolean(runtimeEnv.CONTACT_TO_EMAIL) &&
+  Boolean(runtimeEnv.RESEND_FROM_EMAIL) &&
+  Boolean(runtimeEnv.RESEND_API_KEY) &&
+  Boolean(runtimeEnv.TURNSTILE_SITE_KEY) &&
+  Boolean(runtimeEnv.TURNSTILE_SECRET_KEY) &&
+  Boolean(runtimeEnv.LEAD_LIMITER);
 const turnstileSiteKey = runtimeEnv?.TURNSTILE_SITE_KEY ?? "";
 ---
 <StaticPage title="Contact Hostdebit Media." description="Have a question, correction or idea for a guide? We welcome relevant feedback." eyebrow="GET IN TOUCH">

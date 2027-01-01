@@ -129,7 +129,6 @@ export const POST: APIRoute = async ({ request, locals }) => {
       headers: {
         "Authorization": `Bearer ${env.RESEND_API_KEY}`,
         "Content-Type": "application/json",
-        "Idempotency-Key": crypto.randomUUID(),
       },
       body: JSON.stringify(resendPayload),
       signal: AbortSignal.timeout(10_000),

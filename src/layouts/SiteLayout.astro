@@ -43,10 +43,23 @@ const isHomePage = Astro.url.pathname === "/";
     {isHomePage && <meta property="og:site_name" content="Hostdebit Media" />}
     {isHomePage && <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "Hostdebit Media",
-      "alternateName": ["Hostdebit Media", "hostdebitmedia.com"],
-      "url": "https://hostdebitmedia.com/"
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://hostdebitmedia.com/#organization",
+          "name": "Hostdebit Media",
+          "alternateName": ["hostdebitmedia.com"],
+          "url": "https://hostdebitmedia.com/"
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://hostdebitmedia.com/#website",
+          "name": "Hostdebit Media",
+          "alternateName": ["Hostdebit Media", "hostdebitmedia.com"],
+          "url": "https://hostdebitmedia.com/",
+          "publisher": { "@id": "https://hostdebitmedia.com/#organization" }
+        }
+      ]
     })} />}
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={ogTitle || title} />

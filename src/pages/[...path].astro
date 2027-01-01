@@ -64,6 +64,30 @@ const publishedDate = content.published_at
 const modifiedDate = content.public_modified_at
   ? new Date(content.public_modified_at)
   : null;
+
+const organizationNode = {
+  "@type": "Organization",
+  "@id": "https://hostdebitmedia.com/#organization",
+  "name": "Hostdebit Media",
+  "url": "https://hostdebitmedia.com/"
+};
+const articleJsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "mainEntityOfPage": { "@type": "WebPage", "@id": canonicalUrl },
+  "headline": pageTitle,
+  description,
+  ...(coverImageUrl ? { image: [coverImageUrl] } : {}),
+  ...(publishedDate && !Number.isNaN(publishedDate.getTime())
+    ? { datePublished: publishedDate.toISOString() }
+    : {}),
+  ...(modifiedDate && !Number.isNaN(modifiedDate.getTime())
+    ? { dateModified: modifiedDate.toISOString() }
+    : {}),
+  author: organizationNode,
+  publisher: organizationNode,
+  inLanguage: "en"
+}).replaceAll("<", "\\u003c");
 const section = fullPath.startsWith("/workflows/")
   ? { label: "Workflows", href: "/workflows/" }
   : fullPath.startsWith("/software/")
@@ -90,6 +114,7 @@ const dateFormat: Intl.DateTimeFormatOptions = {
   ogImage={coverImageUrl}
 >
   {structuredDataJson && <script type="application/ld+json" set:html={structuredDataJson} /> }
+  <script type="application/ld+json" set:html={articleJsonLd} />
   <main class="article-shell">
     <div class="article-container">
       <nav class="breadcrumbs" aria-label="Breadcrumb">

@@ -38,4 +38,12 @@ test("normalizes whitespace without allowing newline injection", () => {
   assert.equal(result.ok, true);
   if (result.ok) assert.equal(result.value.name, "Example Person");
   assert.equal(normalizeContactInput({ ...valid, email: "person@example.com\nBcc:bad@example.com" }).ok, false);
+  // Newlines in name/subject are collapsed to spaces by normalization, so they
+  // can never reach the email subject or body as header injection.
+  const injected = normalizeContactInput({ ...valid, subject: "Correction\nBcc:bad@example.com", name: "Example\nPerson" });
+  assert.equal(injected.ok, true);
+  if (injected.ok) {
+    assert.equal(injected.value.subject, "Correction Bcc:bad@example.com");
+    assert.equal(injected.value.name, "Example Person");
+  }
 });

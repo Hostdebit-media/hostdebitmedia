@@ -1,18 +1,16 @@
 ---
 import StaticPage from "../../components/StaticPage.astro";
 ---
-<StaticPage title="Newsletter privacy notice" description="Current status of newsletter subscriptions and privacy information." eyebrow="HOSTDEBITMEDIA NEWSLETTER">
-  <div class="static-callout">
-    <strong>Newsletter subscriptions are not currently open.</strong>
-    <p>The rebuilt site does not provide a newsletter signup form and does not collect email addresses for newsletter subscriptions. No newsletter subscription is created through this site at present.</p>
-  </div>
-
-  <h2>Before subscriptions open</h2>
-  <p>This notice is a status update, not a description of an active newsletter service. Before signup is enabled, Hostdebit Media will publish a complete, current privacy policy that identifies the actual email delivery provider and explains the information collected, purposes of processing, retention periods, international transfers, security measures and how to withdraw consent.</p>
-  <p>We will not activate a subscription form until its processing arrangements and privacy information are ready and accurately documented.</p>
-
-  <h2>General enquiries</h2>
-  <p>For questions about this notice or the website, contact <a href="mailto:contact@hostdebitmedia.com">contact@hostdebitmedia.com</a>.</p>
-  <p>Public articles and resources remain accessible without subscribing or providing an email address.</p>
-  <div class="static-actions"><a class="static-link" href="/newsletter/">Back to Newsletter ↗</a></div>
+<StaticPage title="Newsletter privacy notice" description="How Hostdebit Media processes newsletter subscription information." eyebrow="HOSTDEBITMEDIA NEWSLETTER">
+  <h2>Information collected</h2>
+  <p>If you request a subscription, we process your email address, the time of your request, confirmation status and the token hashes needed to confirm or cancel the subscription. Your address is not added to the active subscriber list until you confirm the email request.</p>
+  <h2>Purpose and legal basis</h2>
+  <p>We use this information only to send the newsletter you requested, verify your consent through double opt-in and process unsubscribe requests. You can withdraw consent at any time using the unsubscribe link included in the confirmation email.</p>
+  <h2>Service providers and retention</h2>
+  <p>Resend is used to deliver confirmation emails. Pending confirmation records expire after 24 hours. Active subscriber records are retained until you unsubscribe or request deletion, subject to any legal retention requirements. We do not sell newsletter subscriber information.</p>
+  <h2>Security</h2>
+  <p>Confirmation and unsubscribe tokens are generated randomly. Only SHA-256 token hashes are stored in the database; raw tokens are included only in the relevant email link. Access to subscriber records is restricted to the newsletter service.</p>
+  <h2>Your choices and contact</h2>
+  <p>You may unsubscribe at any time. For access, correction or deletion requests, contact <a href="mailto:contact@hostdebitmedia.com">contact@hostdebitmedia.com</a>.</p>
+  <p>This notice describes the intended newsletter processing. The service will remain unavailable until its dedicated Preview database and required runtime bindings have been provisioned and validated.</p>
 </StaticPage>

@@ -215,7 +215,7 @@ const NOT_RUN = {
   response_time_ms: "NOT_RUN", canonical: "NOT_RUN", error_class: "NOT_RUN",
 };
 
-export async function run({ argv = args, stdout = console.log } = {}) {
+export async function run({ stdout = console.log } = {}) {
   const text = readFileSync(input, "utf8");
   const parsed = parseCsv(text);
   const header = parsed[0];

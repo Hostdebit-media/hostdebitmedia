@@ -13,8 +13,8 @@ async function checkPage(path, expected, forbidden = []) {
 }
 
 const home = await checkPage("/", ["Hostdebit Media — The Agency Field Guide", "Follow the RSS feed"], ["Explore the newsletter ↗"]);
-const contact = await checkPage("/contact/", ["mailto:contact@hostdebitmedia.com", "Editorial corrections"], ["<form", "action=\"/api/contact"]);
-if (contact.toLowerCase().includes("<form")) failures.push({ path: "/contact/", error: "Contact page must remain explicitly email-based; no inactive form may be presented." });
+const contact = await checkPage("/contact/", ["mailto:contact@hostdebitmedia.com", "Editorial corrections", "Contact form temporarily unavailable"], ["<form", "action=\"/api/contact"]);
+if (contact.toLowerCase().includes("<form")) failures.push({ path: "/contact/", error: "Contact form must remain hidden until dedicated Preview protections are configured." });
 await checkPage("/start-here/", ["Better systems. Better client work.", "Agency Operations Toolkit", "Get the newsletter"], ["Follow the RSS feed"]);
 await checkPage("/software/", ["Software comparisons for small agencies."]);
 await checkPage("/workflows/", ["Agency workflows for better client work."]);
@@ -115,11 +115,12 @@ for (const path of ["/", "/start-here/", "/search/", "/search.js", "/downloads/a
     permissionsPolicy: headers.get("permissions-policy") === "camera=(), microphone=(), geolocation=()",
     hsts: /max-age=31536000/.test(headers.get("strict-transport-security") || ""),
     csp: ["default-src 'self'", "object-src 'none'", "frame-ancestors 'none'"].every(value => csp.includes(value)),
-    scriptNoInline: /script-src 'self'(?:;|$)/.test(csp) && !/script-src[^;]*unsafe-inline/.test(csp),
+    scriptNoInline: /script-src 'self'/.test(csp) && !/script-src[^;]*unsafe-inline/.test(csp),
+    turnstileCsp: csp.includes("https://challenges.cloudflare.com") && /frame-src[^;]*challenges\.cloudflare\.com/.test(csp),
   };
   console.log(JSON.stringify(security));
   if (response.status !== 200 || !security.nosniff || !security.frameOptions || !security.referrerPolicy ||
-      !security.permissionsPolicy || !security.hsts || !security.csp || !security.scriptNoInline) failures.push({ security });
+      !security.permissionsPolicy || !security.hsts || !security.csp || !security.scriptNoInline || !security.turnstileCsp) failures.push({ security });
 }
 
 // Preserve the two redirects present in the historical production D1 inventory.
@@ -142,8 +143,25 @@ for (const path of ["/admin/", "/admin", "/login/", "/dashboard/", "/api/admin",
   if (response.status !== 404) failures.push(result);
 }
 
-for (const path of ["/api/contact","/api/newsletter/subscribe","/api/newsletter/confirm","/api/partnerships"]) {
-  for (const method of ["GET","POST"]) {
+// Contact is restored but fail-closed: GET is method-rejected and an invalid
+// POST must be rejected (400) or remain unavailable (503) when Preview is unconfigured.
+for (const method of ["GET", "POST"]) {
+  const response = await fetch(new URL("/api/contact", base), {
+    method,
+    headers: method === "POST" ? { "Content-Type": "application/json" } : undefined,
+    body: method === "POST" ? JSON.stringify({ test: true }) : undefined
+  });
+  const type = response.headers.get("content-type") || "";
+  const body = await response.json().catch(() => null);
+  const result = { path: "/api/contact", method, status: response.status, contentType: type, json: body };
+  console.log(JSON.stringify(result));
+  const acceptedStatuses = method === "GET" ? [405] : [400, 503];
+  if (!acceptedStatuses.includes(response.status) || !type.includes("application/json") || !body?.error) failures.push(result);
+}
+
+// Newsletter and partnership APIs remain retired until their separate restoration work.
+for (const path of ["/api/newsletter/subscribe", "/api/newsletter/confirm", "/api/partnerships"]) {
+  for (const method of ["GET", "POST"]) {
     const response = await fetch(new URL(path, base), {
       method,
       headers: method === "POST" ? { "Content-Type": "application/json" } : undefined,
@@ -157,5 +175,5 @@ for (const path of ["/api/contact","/api/newsletter/subscribe","/api/newsletter/
   }
 }
 
-console.log(JSON.stringify({ publicFunctionalityChecks: 5, retiredApiChecks: 8, failures: failures.length, details: failures }));
+console.log(JSON.stringify({ publicFunctionalityChecks: 5, retiredApiChecks: 6, failures: failures.length, details: failures }));
 if (failures.length) process.exitCode = 1;

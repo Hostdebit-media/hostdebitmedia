@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/astro-content-collections
+      - fix/newsletter-analytics-consent
   pull_request:
     branches:
       - main

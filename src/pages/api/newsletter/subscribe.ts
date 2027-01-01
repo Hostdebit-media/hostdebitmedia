@@ -25,7 +25,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
   catch { return json(503, { error: "Newsletter subscriptions are temporarily unavailable." }); }
 
   const email = input.email.trim().toLowerCase();
-  const existing = await env.NEWSLETTER_DB.prepare("SELECT status FROM newsletter_subscribers WHERE email = ?").bind(email).first<{ status: string }>();
+  let existing: { status: string } | null;
+  try {
+    existing = await env.NEWSLETTER_DB.prepare("SELECT status FROM newsletter_subscribers WHERE email = ?").bind(email).first<{ status: string }>();
+  } catch {
+    // Never expose internal D1 errors to the caller.
+    return json(503, { error: "Newsletter subscriptions are temporarily unavailable." });
+  }
   if (existing?.status === "subscribed") return json(200, { ok: true, message: "If the address can be subscribed, a confirmation email will be sent." });
 
   const confirmationToken = randomToken();
@@ -35,11 +41,15 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const now = new Date();
   const createdAt = now.toISOString();
   const expiresAt = new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString();
-  await env.NEWSLETTER_DB.batch([
-    env.NEWSLETTER_DB.prepare("DELETE FROM newsletter_pending WHERE expires_at <= ?").bind(createdAt),
-    env.NEWSLETTER_DB.prepare("DELETE FROM newsletter_pending WHERE email = ?").bind(email),
-    env.NEWSLETTER_DB.prepare("INSERT INTO newsletter_pending (token_hash, email, created_at, expires_at, status, unsubscribe_token_hash) VALUES (?, ?, ?, ?, 'pending', ?)").bind(confirmationHash, email, createdAt, expiresAt, unsubscribeHash),
-  ]);
+  try {
+    await env.NEWSLETTER_DB.batch([
+      env.NEWSLETTER_DB.prepare("DELETE FROM newsletter_pending WHERE expires_at <= ?").bind(createdAt),
+      env.NEWSLETTER_DB.prepare("DELETE FROM newsletter_pending WHERE email = ?").bind(email),
+      env.NEWSLETTER_DB.prepare("INSERT INTO newsletter_pending (token_hash, email, created_at, expires_at, status, unsubscribe_token_hash) VALUES (?, ?, ?, ?, 'pending', ?)").bind(confirmationHash, email, createdAt, expiresAt, unsubscribeHash),
+    ]);
+  } catch {
+    return json(503, { error: "Newsletter subscriptions are temporarily unavailable." });
+  }
   const origin = new URL(request.url).origin;
   const confirmUrl = new URL("/api/newsletter/confirm?token=" + confirmationToken, origin).toString();
   const cancelUrl = new URL("/api/newsletter/unsubscribe?token=" + unsubscribeToken, origin).toString();
@@ -50,7 +60,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
     "Your address will not be subscribed until you confirm.",
   ].join("\n"));
   if (!sent) {
-    await env.NEWSLETTER_DB.prepare("DELETE FROM newsletter_pending WHERE token_hash = ?").bind(confirmationHash).run();
+    try {
+      await env.NEWSLETTER_DB.prepare("DELETE FROM newsletter_pending WHERE token_hash = ?").bind(confirmationHash).run();
+    } catch {
+      // The pending row expires automatically; do not leak cleanup failures.
+    }
     return json(502, { error: "The confirmation email could not be sent. Please try again later." });
   }
   return json(200, { ok: true, message: "Check your inbox for a confirmation link. Your subscription is not active until you confirm." });

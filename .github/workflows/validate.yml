@@ -5,6 +5,7 @@ on:
     branches:
       - feat/astro-content-collections
       - fix/newsletter-analytics-consent
+      - arena/f3cb2cd1-hostdebitmedia
   pull_request:
     branches:
       - main

@@ -8,7 +8,7 @@ const staticPaths = [
   "/templates/client-approval-workflow-tracker/", "/templates/client-intake/",
   "/templates/client-onboarding-questionnaire/", "/templates/client-onboarding/",
   "/templates/monthly-client-reporting/",
-  "/about/", "/advertise/", "/contact/", "/disclosures/", "/editorial-policy/",
+  "/about/", "/advertise/", "/contact/", "/cookies/", "/disclosures/", "/editorial-policy/",
   "/how-we-test/", "/newsletter/", "/newsletter/privacy/", "/start-here/",
 ];
 

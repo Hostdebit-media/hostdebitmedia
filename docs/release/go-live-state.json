@@ -1,5 +1,5 @@
 {
-  "branch": "feat/astro-content-collections",
+  "branch": "fix/newsletter-analytics-consent",
   "production_approval": {
     "granted": false,
     "approved_by": null,
@@ -77,9 +77,9 @@
   "last_iteration": {
     "current_step": 2,
     "status": "IN_PROGRESS",
-    "branch_head": "c1cf5a48cde9a7726f2b410b2ef1d316a47d4ae2",
+    "branch_head": "fb12e78366bcabf95620b125710d1c94532aed52",
     "git_status": "UNAVAILABLE via connected GitHub API; no local git working tree/CLI session exposed",
-    "git_log": "Added and verified 81-row current URL matrix; reconciled 43/43 snapshot paths, 21/22 static sitemap paths, 16/16 exported download URLs, all 29 D1/handler/R2 objects and two enabled redirects. Runtime HTTP crawl remains unverified.",
+    "git_log": "Candidate branch fix/newsletter-analytics-consent inspected. CI validation run 53139273578 completed successfully (unit/schema tests, Astro diagnostics, production build; no deployment). Current sitemap source includes /topics/; prior 21/22 note describes absence from the owner-provided 81-row URL export, not absence from current source. Live Production currently exposes Contact and Newsletter forms; candidate branch intentionally fails closed with both disabled pending isolated runtime validation and required bindings/secrets. Homepage content/CTA parity remains open. Production HTTP crawl and full runtime verification remain unverified.",
     "production_changes": false,
     "production_approval": false
   }

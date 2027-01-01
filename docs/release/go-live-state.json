@@ -77,9 +77,9 @@
   "last_iteration": {
     "current_step": 2,
     "status": "IN_PROGRESS",
-    "branch_head": "fb12e78366bcabf95620b125710d1c94532aed52",
+    "branch_head": "2a38a4e5132da10a75baf7d91b4493c9e327f528",
     "git_status": "UNAVAILABLE via connected GitHub API; no local git working tree/CLI session exposed",
-    "git_log": "Candidate branch fix/newsletter-analytics-consent inspected. CI validation run 53139273578 completed successfully (unit/schema tests, Astro diagnostics, production build; no deployment). Current sitemap source includes /topics/; prior 21/22 note describes absence from the owner-provided 81-row URL export, not absence from current source. Live Production currently exposes Contact and Newsletter forms; candidate branch intentionally fails closed with both disabled pending isolated runtime validation and required bindings/secrets. Homepage content/CTA parity remains open. Production HTTP crawl and full runtime verification remain unverified.",
+    "git_log": "Updated release state and Step 01 evidence on fix/newsletter-analytics-consent. Read-only Production page comparison confirms homepage module/CTA drift and that Contact and Newsletter forms are live in Production but intentionally disabled in the candidate pending safe Preview runtime validation. Candidate sitemap source includes /topics/; its absence from the supplied 81-row export is an export-coverage discrepancy. CI run 53139273578 passed unit/schema tests, Astro diagnostics and build on prior code commit fb12e783; no deployment. Step 01 remains BLOCKED, Step 02 IN_PROGRESS; runtime HTTP crawl remains unverified.",
     "production_changes": false,
     "production_approval": false
   }

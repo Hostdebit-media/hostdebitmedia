@@ -10,6 +10,27 @@
     "directory": "./dist",
     "binding": "ASSETS"
   },
+  "d1_databases": [
+    {
+      "binding": "NEWSLETTER_DB",
+      "database_name": "hdmedia-newsletter-preview",
+      "database_id": "c8e9c4a0-7f84-4905-bb8e-7b40821d7ef0",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "NEWSLETTER_LIMITER",
+      "namespace_id": 86743054,
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    }
+  ],
+  "vars": {
+    "NEWSLETTER_ENABLED": "false"
+  },
   "r2_buckets": [
     {
       "binding": "MEDIA",

@@ -6,6 +6,7 @@ on:
       - feat/astro-content-collections
       - fix/newsletter-analytics-consent
       - arena/f3cb2cd1-hostdebitmedia
+      - agent/astro7-security-upgrade
   pull_request:
     branches:
       - main
@@ -23,7 +24,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: "22.x" # Astro 7 requires Node >= 22.23.4; "22.x" resolves the latest v22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Automated unit and schema tests

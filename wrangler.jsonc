@@ -1,15 +1,10 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "hostdebitmedia-preview",
-  "main": "./dist/_worker.js/index.js",
   "compatibility_date": "2026-12-29",
   "compatibility_flags": [
     "nodejs_compat"
   ],
-  "assets": {
-    "directory": "./dist",
-    "binding": "ASSETS"
-  },
   "d1_databases": [
     {
       "binding": "NEWSLETTER_DB",
@@ -21,7 +16,7 @@
   "ratelimits": [
     {
       "name": "LEAD_LIMITER",
-      "namespace_id": 86743053,
+      "namespace_id": "86743053",
       "simple": {
         "limit": 5,
         "period": 60
@@ -29,7 +24,7 @@
     },
     {
       "name": "NEWSLETTER_LIMITER",
-      "namespace_id": 86743054,
+      "namespace_id": "86743054",
       "simple": {
         "limit": 5,
         "period": 60

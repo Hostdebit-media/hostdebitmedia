@@ -32,7 +32,7 @@ test("newsletter migration creates the pending, subscriber and outbox tables", (
 test("pending tokens are represented by hashes and retain expiry/status fields", () => {
   const db = database();
   assert.deepEqual(columns(db, "newsletter_pending"), [
-    "token_hash", "email", "created_at", "expires_at", "status",
+    "token_hash", "email", "created_at", "expires_at", "status", "unsubscribe_token_hash",
   ]);
   db.prepare(
     "INSERT INTO newsletter_pending (token_hash, email, created_at, expires_at, status) VALUES (?, ?, ?, ?, ?)",
@@ -84,5 +84,15 @@ test("outbox enforces idempotency, retry state and encrypted-only token payload 
 test("migration is idempotent", () => {
   const db = database();
   assert.doesNotThrow(() => db.exec(migration));
+  db.close();
+});
+
+test("pending unsubscribe tokens are unique hashes and never stored as raw tokens", () => {
+  const db = database();
+  const names = columns(db, "newsletter_pending");
+  assert.ok(names.includes("unsubscribe_token_hash"));
+  db.prepare("INSERT INTO newsletter_pending (token_hash, email, created_at, expires_at, status, unsubscribe_token_hash) VALUES (?, ?, ?, ?, 'pending', ?)").run("confirm-hash-1", "one@example.test", "2027-01-01T00:00:00Z", "2027-01-02T00:00:00Z", "unsubscribe-hash");
+  assert.throws(() => db.prepare("INSERT INTO newsletter_pending (token_hash, email, created_at, expires_at, status, unsubscribe_token_hash) VALUES (?, ?, ?, ?, 'pending', ?)").run("confirm-hash-2", "two@example.test", "2027-01-01T00:00:00Z", "2027-01-02T00:00:00Z", "unsubscribe-hash"));
+  assert.ok(!names.includes("unsubscribe_token"));
   db.close();
 });

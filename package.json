@@ -8,7 +8,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "typecheck": "astro check"
+    "typecheck": "astro check",
+    "test": "npm run test:schema",
+    "test:schema": "node --experimental-sqlite --test tests/schema.test.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^12.0.0",

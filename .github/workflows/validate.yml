@@ -37,6 +37,7 @@ jobs:
       - name: Preview contract suite (local workerd, no deployment)
         env:
           SUITE_MODE: ci-local
+          PREVIEW_URL: http://127.0.0.1:8787
         run: |
           npx wrangler dev --config dist/server/wrangler.json --port 8787 &
           WORKER_PID=$!

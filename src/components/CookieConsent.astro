@@ -1,0 +1,83 @@
+---
+---
+<div id="hdm-consent" class="consent-panel" role="region" aria-label="Cookie preferences" hidden>
+  <div class="consent-copy">
+    <strong>Privacy preferences</strong>
+    <p>We use analytics only if you allow it. You can change or withdraw your choice at any time.</p>
+    <a href="/cookies/">Read our cookie notice</a>
+  </div>
+  <div class="consent-actions">
+    <button type="button" data-consent="reject">Reject optional</button>
+    <button type="button" data-consent="accept">Accept analytics</button>
+  </div>
+</div>
+<script>
+  const CONSENT_KEY = "hdm_analytics_consent_v1";
+  const GTM_ID = "GTM-PJK2B9VZ";
+  const GA4_ID = "G-W9MDZ524B3";
+  type Consent = { analytics: boolean; updatedAt: string; version: 1 };
+
+  function readConsent(): Consent | null {
+    try {
+      const raw = localStorage.getItem(CONSENT_KEY);
+      if (!raw) return null;
+      const value = JSON.parse(raw) as Partial<Consent>;
+      if (value.version !== 1 || typeof value.analytics !== "boolean") return null;
+      return value as Consent;
+    } catch { return null; }
+  }
+
+  function loadAnalytics() {
+    if (document.querySelector('script[data-hdm-gtm="true"]')) return;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
+    script.dataset.hdmGtm = "true";
+    document.head.appendChild(script);
+    document.documentElement.dataset.analytics = "enabled";
+    window.dataLayer.push({ event: "hdm_analytics_consent_granted", ga4MeasurementId: GA4_ID });
+  }
+
+  function applyChoice(analytics: boolean) {
+    const consent: Consent = { analytics, updatedAt: new Date().toISOString(), version: 1 };
+    try { localStorage.setItem(CONSENT_KEY, JSON.stringify(consent)); } catch {}
+    const panel = document.getElementById("hdm-consent");
+    if (panel) panel.hidden = true;
+    if (analytics) loadAnalytics();
+    else {
+      document.documentElement.dataset.analytics = "disabled";
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: "hdm_analytics_consent_denied" });
+    }
+    window.dispatchEvent(new CustomEvent("hdm:consent-changed", { detail: consent }));
+  }
+
+  const panel = document.getElementById("hdm-consent");
+  const current = readConsent();
+  if (current?.analytics) loadAnalytics();
+  else if (!current && panel) panel.hidden = false;
+  panel?.querySelectorAll<HTMLButtonElement>("[data-consent]").forEach((button) => {
+    button.addEventListener("click", () => applyChoice(button.dataset.consent === "accept"));
+  });
+
+  document.querySelectorAll<HTMLElement>("[data-open-cookie-settings]").forEach((control) => {
+    control.addEventListener("click", () => {
+      if (panel) panel.hidden = false;
+      panel?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  });
+</script>
+<style>
+  .consent-panel { position: fixed; z-index: 1000; inset: auto 1rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; max-width: 900px; margin-inline: auto; padding: 1.15rem 1.25rem; border: 1px solid #d7e0e4; border-radius: 12px; background: #fff; box-shadow: 0 12px 40px rgb(23 33 43 / 18%); color: #17212b; }
+  .consent-panel[hidden] { display: none; }
+  .consent-copy { max-width: 520px; }
+  .consent-copy strong { display: block; margin-bottom: .25rem; }
+  .consent-copy p { margin: 0 0 .35rem; color: #5e6b76; font-size: .9rem; }
+  .consent-copy a { color: #145b68; font-size: .85rem; }
+  .consent-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .consent-actions button { min-height: 42px; padding: .55rem .8rem; border: 1px solid #145b68; border-radius: 6px; background: white; color: #145b68; font: inherit; font-size: .85rem; font-weight: 650; cursor: pointer; }
+  .consent-actions button[data-consent="accept"] { background: #145b68; color: white; }
+  @media (max-width: 640px) { .consent-panel { inset: auto .5rem .5rem; align-items: stretch; flex-direction: column; } .consent-actions { display: grid; grid-template-columns: 1fr 1fr; } }
+</style>

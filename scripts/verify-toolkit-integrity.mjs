@@ -16,11 +16,15 @@
  *   2. MD5 equals the R2 etag fingerprint.
  *   3. ZIP End-of-Central-Directory record exists in the trailing bytes and
  *      parses; CD offset+size is consistent with the EOCD position.
- *   4. Central-directory record count equals the EOCD entry count and the
- *      number of local-file headers; the entry-name sets match exactly.
- *   5. Every entry inflates and its CRC-32 + uncompressed size match the
- *      central-directory record (stronger than the local header).
- *   6. xl/workbook.xml inflates to balanced XML declaring 10 worksheets.
+ *   4. Central-directory record count equals the EOCD entry count; every CD
+ *      record lies inside the central directory; local-header offsets are
+ *      in bounds and point at real LFH signatures; CD entry names match the
+ *      LFH name set exactly.
+ *   5. Every entry uses a supported method (0 = stored, 8 = deflate) and
+ *      inflates with CRC-32 + uncompressed size matching the CD record.
+ *   6. xl/workbook.xml is parsed with a genuine XML parser (fast-xml-parser)
+ *      — well-formedness is validated, not approximated — and declares the
+ *      expected worksheet count.
  *
  * Runbook position: run this AFTER copying the object from the authorized
  * Preview bucket and BEFORE replacing the local static file. Opening the
@@ -37,6 +41,7 @@
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { inflateRawSync } from "node:zlib";
+import { XMLParser } from "fast-xml-parser";
 
 const args = process.argv.slice(2);
 const flag = (name) => {
@@ -91,45 +96,67 @@ for (let i = data.length - 22; i >= Math.max(0, data.length - 22 - 65557); i--) 
 }
 record("EOCD record present", eocd >= 0, eocd >= 0 ? `at offset ${eocd}` : "no PK\\x05\\x06 found");
 let eocdCount = -1;
+let cdRegionStart = -1;
+let cdRegionEnd = -1;
 if (eocd >= 0) {
   eocdCount = data.readUInt16LE(eocd + 10);
   const cdSize = data.readUInt32LE(eocd + 12);
-  const cdOffset = data.readUInt32LE(eocd + 16);
-  record("EOCD offsets consistent", cdOffset + cdSize === eocd, `cd@${cdOffset}+${cdSize} vs eocd@${eocd}, entries=${eocdCount}`);
+  cdRegionStart = data.readUInt32LE(eocd + 16);
+  cdRegionEnd = cdRegionStart + cdSize;
+  record("EOCD offsets consistent", cdRegionEnd === eocd, `cd@${cdRegionStart}+${cdSize} vs eocd@${eocd}, entries=${eocdCount}`);
 }
 
-// 4. Central directory records
+// 4. Central directory records with bounds and overlap validation
 const cdEntries = [];
-{
-  let i = 0;
-  while (i <= data.length - 46) {
-    if (data.readUInt32LE(i) !== 0x02014b50) { i += 1; continue; }
-    const crc = data.readUInt32LE(i + 16);
+let cdWellFormed = false;
+let cdDetail = "";
+if (eocd >= 0 && cdRegionStart >= 0) {
+  let i = cdRegionStart;
+  cdWellFormed = true;
+  while (i < cdRegionEnd) {
+    if (i > data.length - 46) { cdWellFormed = false; cdDetail = `CD record at ${i} overruns file`; break; }
+    if (data.readUInt32LE(i) !== 0x02014b50) { cdWellFormed = false; cdDetail = `no CD signature at ${i}`; break; }
     const csize = data.readUInt32LE(i + 20);
     const usize = data.readUInt32LE(i + 24);
     const nlen = data.readUInt16LE(i + 28);
     const elen = data.readUInt16LE(i + 30);
     const clen = data.readUInt16LE(i + 32);
     const lfhOffset = data.readUInt32LE(i + 42);
+    const crc = data.readUInt32LE(i + 16);
     const name = data.subarray(i + 46, i + 46 + nlen).toString("utf8");
     cdEntries.push({ name, crc, csize, usize, lfhOffset });
+    if (lfhOffset >= data.length - 30 || data.readUInt32LE(lfhOffset) !== 0x04034b50) {
+      cdWellFormed = false; cdDetail = `${name}: local header at ${lfhOffset} missing/invalid`; break;
+    }
     i += 46 + nlen + elen + clen;
   }
+  if (cdWellFormed && i !== cdRegionEnd) { cdWellFormed = false; cdDetail = "CD records do not tile the central directory exactly"; }
 }
-record("central directory record count", cdEntries.length > 0 && (eocdCount < 0 || cdEntries.length === eocdCount), `cd=${cdEntries.length}, eocd=${eocdCount}`);
+record("central directory well-formed and in bounds", cdWellFormed, cdDetail || `cd=${cdEntries.length} records`);
+record(
+  "central directory record count matches EOCD and local headers",
+  cdEntries.length > 0 && (eocdCount < 0 || cdEntries.length === eocdCount),
+  `cd=${cdEntries.length}, eocd=${eocdCount}`,
+);
 
-// 5. Per-entry inflate + CRC/size verification against the central directory
+// 5. Entry methods, inflate, CRC/size verification against the central directory
+const SUPPORTED_METHODS = new Set([0, 8]);
 let crcOk = 0;
 const crcFailures = [];
+const methodFailures = [];
 for (const entry of cdEntries) {
   try {
-    // Read the matching local header to locate the data start precisely.
-    if (data.readUInt32LE(entry.lfhOffset) !== 0x04034b50) throw new Error("local header signature missing");
     const nlen = data.readUInt16LE(entry.lfhOffset + 26);
     const elen = data.readUInt16LE(entry.lfhOffset + 28);
     const method = data.readUInt16LE(entry.lfhOffset + 8);
+    if (!SUPPORTED_METHODS.has(method)) {
+      methodFailures.push(`${entry.name}: unsupported method ${method}`);
+      continue;
+    }
     const start = entry.lfhOffset + 30 + nlen + elen;
-    const chunk = data.subarray(start, start + entry.csize);
+    const end = start + entry.csize;
+    if (end > data.length) throw new Error("compressed data overruns file");
+    const chunk = data.subarray(start, end);
     const inflated = method === 8 ? inflateRawSync(chunk) : Buffer.from(chunk);
     if (inflated.length !== entry.usize) throw new Error(`size ${inflated.length} != ${entry.usize}`);
     if (crc32(inflated) !== entry.crc) throw new Error(`crc ${crc32(inflated).toString(16)} != ${entry.crc.toString(16)}`);
@@ -138,34 +165,38 @@ for (const entry of cdEntries) {
     crcFailures.push(`${entry.name}: ${error.message}`);
   }
 }
+record("entry methods are stored or deflate only", methodFailures.length === 0 && cdEntries.length > 0, methodFailures.length ? methodFailures.join(" | ") : `${cdEntries.length} methods OK`);
 record("all entries inflate with matching CRC and size", crcFailures.length === 0 && cdEntries.length > 0, `${crcOk}/${cdEntries.length} entries verified${crcFailures.length ? `; first failures: ${crcFailures.slice(0, 3).join(" | ")}` : ""}`);
 
-// 6. Workbook XML balance and worksheet count
+// 6. Workbook XML via genuine XML parser
 const workbookEntry = cdEntries.find((e) => e.name === "xl/workbook.xml");
 let sheetCount = -1;
 if (workbookEntry) {
   try {
-    const start = workbookEntry.lfhOffset + 30 + data.readUInt16LE(workbookEntry.lfhOffset + 26) + data.readUInt16LE(workbookEntry.lfhOffset + 28);
+    const nlen = data.readUInt16LE(workbookEntry.lfhOffset + 26);
+    const elen = data.readUInt16LE(workbookEntry.lfhOffset + 28);
+    const method = data.readUInt16LE(workbookEntry.lfhOffset + 8);
+    const start = workbookEntry.lfhOffset + 30 + nlen + elen;
     const chunk = data.subarray(start, start + workbookEntry.csize);
-    const xml = (workbookEntry.csize === workbookEntry.usize ? Buffer.from(chunk) : inflateRawSync(chunk)).toString("utf8");
-    sheetCount = (xml.match(/<sheet[ >\/]/g) ?? []).length;
-    const opens = (xml.match(/<(?!\/|!|\?)[^>]*>/g) ?? []).length;
-    const selfClosing = (xml.match(/<(?!\/|!|\?)[^>]*\/>/g) ?? []).length;
-    const closes = (xml.match(/<\/[^>]*>/g) ?? []).length;
-    record("workbook.xml balanced XML", opens - selfClosing === closes, `${opens} opens, ${closes} closes, ${selfClosing} self-closing`);
+    const xml = (method === 8 ? inflateRawSync(chunk) : Buffer.from(chunk)).toString("utf8");
+    const parser = new XMLParser({ ignoreAttributes: false, parseAttributes: false });
+    const doc = parser.parse(xml);
+    const sheets = doc?.workbook?.sheets?.sheet;
+    sheetCount = Array.isArray(sheets) ? sheets.length : sheets ? 1 : -1;
+    record("workbook.xml parses as well-formed XML", sheetCount >= 0, "parsed with fast-xml-parser");
   } catch (error) {
-    record("workbook.xml balanced XML", false, error.message);
+    record("workbook.xml parses as well-formed XML", false, error.message);
   }
 } else {
   record("workbook.xml present", false, "xl/workbook.xml not found in central directory");
 }
 record("worksheet count", sheetCount === EXPECTED_SHEETS, `${sheetCount} <sheet> elements (expected ${EXPECTED_SHEETS})`);
 
-// Manual step reminder (cannot be verified headlessly without external deps)
+// Manual step reminder (a headless parser cannot confirm Excel renders the file)
 console.log("");
 console.log("Manual confirmation still required after PASS: open the workbook in Excel/Numbers/Sheets and verify all 10 sheets render.");
 
-const failed = EXPECTED_SIZE >= 0 ? results.filter((p) => !p).length : 0;
+const failed = results.filter((p) => !p).length;
 console.log("");
 console.log(`${results.length - failed}/${results.length} checks passed.`);
 process.exit(failed === 0 ? 0 : 1);

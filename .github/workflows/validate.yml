@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/astro-content-collections
+      - feat/astro7-phase4-integration
       - fix/newsletter-analytics-consent
       - arena/f3cb2cd1-hostdebitmedia
       - agent/astro7-security-upgrade

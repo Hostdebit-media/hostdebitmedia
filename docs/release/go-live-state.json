@@ -99,7 +99,7 @@
   "last_iteration": {
     "current_step": 1,
     "status": "IN_PROGRESS",
-    "branch_head": "649310ee4839291cb8f0816dcbf3cbb62f998bc3",
+    "branch_head": "bced7a5",
     "git_status": "P1 editorial parity, JSON-LD structured data and contact-validation test coverage committed on arena/f3cb2cd1-hostdebitmedia in this session; see git log.",
     "git_log": "Full repository audit (Phases A-H) executed. P0 fixes committed as 649310e (CSP alignment, newsletter D1 error hardening, /cookies/ sitemap coverage, validate workflow trigger, release-gate tests). P1 fixes in this session: homepage and archive editorial parity with live Production (approved media cards, archive group ordering, featured Content Snare guide, About resource links), homepage Organization+WebSite @graph JSON-LD, Article JSON-LD on article pages, contact-validation newline-injection test coverage. Validation: npm test 19/19, test:schema 6/6, check 0/0/0, build Complete. No Production changes, no merge, no deployment, no Preview deployment triggered.",
     "production_changes": false,

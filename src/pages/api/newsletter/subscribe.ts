@@ -36,6 +36,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const createdAt = now.toISOString();
   const expiresAt = new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString();
   await env.NEWSLETTER_DB.batch([
+    env.NEWSLETTER_DB.prepare("DELETE FROM newsletter_pending WHERE expires_at <= ?").bind(createdAt),
     env.NEWSLETTER_DB.prepare("DELETE FROM newsletter_pending WHERE email = ?").bind(email),
     env.NEWSLETTER_DB.prepare("INSERT INTO newsletter_pending (token_hash, email, created_at, expires_at, status, unsubscribe_token_hash) VALUES (?, ?, ?, ?, 'pending', ?)").bind(confirmationHash, email, createdAt, expiresAt, unsubscribeHash),
   ]);

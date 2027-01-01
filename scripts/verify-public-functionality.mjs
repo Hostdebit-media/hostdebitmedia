@@ -14,7 +14,7 @@ async function checkPage(path, expected, forbidden = []) {
 
 const home = await checkPage("/", ["Hostdebit Media — The Agency Field Guide", "Follow the RSS feed"], ["Explore the newsletter ↗"]);
 const contact = await checkPage("/contact/", ["mailto:contact@hostdebitmedia.com", "Editorial corrections"]);
-const contactFormVisible = /<form\\b[^>]*action=["']\\/api\\/contact["']/i.test(contact);
+const contactFormVisible = /<form\b[^>]*action=["']\/api\/contact["']/i.test(contact);
 if (contactFormVisible) {
   const requiredContactFields = ['name="name"', 'name="email"', 'name="subject"', 'name="message"', 'cf-turnstile'];
   const missingContactFields = requiredContactFields.filter(value => !contact.toLowerCase().includes(value.toLowerCase()));

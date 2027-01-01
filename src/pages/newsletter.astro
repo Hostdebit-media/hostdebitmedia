@@ -1,12 +1,7 @@
 ---
 import StaticPage from "../components/StaticPage.astro";
-const runtimeEnv = (Astro.locals as unknown as { runtime?: { env?: {
-  NEWSLETTER_ENABLED?: string;
-  NEWSLETTER_DB?: unknown;
-  NEWSLETTER_LIMITER?: unknown;
-  RESEND_API_KEY?: string;
-  RESEND_FROM_EMAIL?: string;
-} } }).runtime?.env;
+import { env as runtimeEnv } from "cloudflare:workers";
+
 const newsletterEnabled = runtimeEnv?.NEWSLETTER_ENABLED === "true" &&
   Boolean(runtimeEnv.NEWSLETTER_DB) &&
   Boolean(runtimeEnv.NEWSLETTER_LIMITER) &&

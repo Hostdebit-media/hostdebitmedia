@@ -1,3 +1,5 @@
+import { env } from "cloudflare:workers";
+
 export interface D1Result { success: boolean; meta?: { changes?: number }; }
 export interface D1Statement {
   bind(...values: unknown[]): D1Statement;
@@ -33,8 +35,8 @@ export async function hashToken(token: string) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
-export function getNewsletterEnv(locals: unknown): NewsletterEnv {
-  return (locals as { runtime?: { env?: NewsletterEnv } })?.runtime?.env ?? {};
+export function getNewsletterEnv(_locals: unknown): NewsletterEnv {
+  return env as unknown as NewsletterEnv;
 }
 export function validEmail(value: unknown): value is string {
   return typeof value === "string" && value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);

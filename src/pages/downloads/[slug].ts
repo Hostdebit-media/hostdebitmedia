@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { env } from "cloudflare:workers";
 
 export const prerender = false;
 
@@ -45,13 +46,13 @@ type RuntimeEnv = {
   MEDIA?: { get: (key: string) => Promise<R2ObjectBody | null> };
 };
 
-export const GET: APIRoute = async ({ params, locals }) => {
+export const GET: APIRoute = async ({ params }) => {
   const slug = params.slug as DownloadSlug | undefined;
   const resource = slug ? downloads[slug] : undefined;
 
   if (!resource) return new Response("Not found", { status: 404 });
 
-  const runtime = (locals as unknown as { runtime?: { env?: RuntimeEnv } }).runtime;
+  const runtime = { env: env as unknown as RuntimeEnv };
   const media = runtime?.env?.MEDIA;
 
   if (!media) {

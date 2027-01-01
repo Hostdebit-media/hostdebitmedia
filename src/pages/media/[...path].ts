@@ -1,11 +1,12 @@
 import type { APIRoute } from "astro";
+import { env } from "cloudflare:workers";
 import { getApprovedEditorialMediaEntries } from "../../lib/media";
 
 export const prerender = false;
 
 const approved = new Map(getApprovedEditorialMediaEntries());
 
-export const GET: APIRoute = async ({ params, locals }) => {
+export const GET: APIRoute = async ({ params }) => {
   const key = params.path ?? "";
   const parts = key.split("/");
   if (parts.length !== 3 || parts[0] !== "editorial" || parts.some((part) => !part || part === "." || part === "..")) {
@@ -17,19 +18,15 @@ export const GET: APIRoute = async ({ params, locals }) => {
     return new Response("Not found", { status: 404 });
   }
 
-  const runtime = (locals as unknown as {
-    runtime?: {
-      env?: {
-        MEDIA?: {
-          get: (key: string) => Promise<{
-            body: ReadableStream<Uint8Array>;
-            httpMetadata?: { contentType?: string };
-            httpEtag?: string;
-          } | null>;
-        };
-      };
+  const runtime = { env: env as unknown as {
+    MEDIA?: {
+      get: (key: string) => Promise<{
+        body: ReadableStream<Uint8Array>;
+        httpMetadata?: { contentType?: string };
+        httpEtag?: string;
+      } | null>;
     };
-  }).runtime;
+  } };
 
   const bucket = runtime?.env?.MEDIA;
   if (!bucket) return new Response("Media storage is unavailable", { status: 503 });

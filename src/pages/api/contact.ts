@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { env } from "cloudflare:workers";
 import { normalizeContactInput } from "../../lib/contact-validation.mjs";
 
 type RateLimiter = {
@@ -23,8 +24,8 @@ function json(status: number, body: Record<string, unknown>) {
   });
 }
 
-function getEnv(locals: unknown): ContactEnv {
-  return (locals as { runtime?: { env?: ContactEnv } })?.runtime?.env ?? {};
+function getEnv(_locals: unknown): ContactEnv {
+  return env as unknown as ContactEnv;
 }
 
 async function verifyTurnstile(token: string, secret: string, remoteIp: string, expectedHostname: string) {

@@ -13,8 +13,15 @@ async function checkPage(path, expected, forbidden = []) {
 }
 
 const home = await checkPage("/", ["Hostdebit Media — The Agency Field Guide", "Follow the RSS feed"], ["Explore the newsletter ↗"]);
-const contact = await checkPage("/contact/", ["mailto:contact@hostdebitmedia.com", "Editorial corrections", "Contact form temporarily unavailable"], ["<form", "action=\"/api/contact"]);
-if (contact.toLowerCase().includes("<form")) failures.push({ path: "/contact/", error: "Contact form must remain hidden until dedicated Preview protections are configured." });
+const contact = await checkPage("/contact/", ["mailto:contact@hostdebitmedia.com", "Editorial corrections"]);
+const contactFormVisible = /<form\\b[^>]*action=["']\\/api\\/contact["']/i.test(contact);
+if (contactFormVisible) {
+  const requiredContactFields = ['name="name"', 'name="email"', 'name="subject"', 'name="message"', 'cf-turnstile'];
+  const missingContactFields = requiredContactFields.filter(value => !contact.toLowerCase().includes(value.toLowerCase()));
+  if (missingContactFields.length) failures.push({ path: "/contact/", error: "Configured contact form is missing required fields or Turnstile.", missing: missingContactFields });
+} else if (!contact.includes("Contact form temporarily unavailable")) {
+  failures.push({ path: "/contact/", error: "Contact must show either the fully protected form or the fail-closed unavailable state." });
+}
 await checkPage("/start-here/", ["Better systems. Better client work.", "Agency Operations Toolkit", "Get the newsletter"], ["Follow the RSS feed"]);
 await checkPage("/software/", ["Software comparisons for small agencies."]);
 await checkPage("/workflows/", ["Agency workflows for better client work."]);

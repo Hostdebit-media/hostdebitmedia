@@ -40,10 +40,11 @@
     });
   }
 
+  window.gtag("consent", "default", { analytics_storage: "denied", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
+
   function loadAnalytics() {
-    if (document.querySelector('script[data-hdm-gtm="true"]')) return;
-    window.gtag("consent", "default", { analytics_storage: "denied", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
     updateConsent(true);
+    if (document.querySelector('script[data-hdm-gtm="true"]')) return;
     window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
     const script = document.createElement("script");
     script.async = true;

@@ -1,0 +1,226 @@
+#!/usr/bin/env node
+/**
+ * 81-URL HTTP validation — read-only procedure for
+ * docs/release/evidence/step-02-url-matrix-2026-12-31.csv (81 owner-provided rows).
+ *
+ * SAFETY:
+ *   - Performs GET requests only. Never submits forms, never authenticates,
+ *     never sends cookies, never writes to any remote system.
+ *   - No results are invented: rows that are not processed keep
+ *     http_status_verification=NOT_RUN in the output.
+ *   - It does NOT deploy or require a Preview deployment; run --preview only
+ *     when an authorized Preview origin exists.
+ *
+ * Per row recorded:
+ *   production_status, redirect chain, final destination, content type,
+ *   response time (ms), canonical URL (from the final HTML when present),
+ *   error classification, and the same set against --preview origin.
+ *
+ * Error classes: DNS, TLS, TIMEOUT, NETWORK, REDIRECT_LOOP, HTTP_4XX,
+ * HTTP_5XX, NON_HTML (no canonical extraction attempted), NONE.
+ *
+ * Usage:
+ *   node scripts/validate-url-matrix.mjs [--input <csv>] [--output <csv>]
+ *        [--preview https://hostdebitmedia-preview.<account>.workers.dev]
+ *        [--limit N] [--only /software/]
+ *
+ * Output columns:
+ *   url, production_status, production_redirect_chain, production_final_url,
+ *   production_content_type, production_response_time_ms, production_canonical,
+ *   production_error_class, preview_status, preview_redirect_chain,
+ *   preview_final_url, preview_content_type, preview_response_time_ms,
+ *   preview_canonical, preview_error_class, verified_at
+ *
+ * A committed output file must keep NOT_RUN for every row that has not
+ * actually been executed in an authorized environment.
+ */
+import { readFileSync, writeFileSync } from "node:fs";
+
+const args = process.argv.slice(2);
+const flag = (name, fallback) => {
+  const i = args.indexOf(name);
+  return i >= 0 && i + 1 < args.length ? args[i + 1] : fallback;
+};
+const hasFlag = (name) => args.includes(name);
+
+const input = flag("--input", "docs/release/evidence/step-02-url-matrix-2026-12-31.csv");
+const output = flag("--output", "docs/release/evidence/step-02-url-http-validation.csv");
+const previewOrigin = flag("--preview");
+const limit = Number(flag("--limit", "0"));
+const only = flag("--only");
+
+if (hasFlag("--help")) {
+  console.log("See file header for usage.");
+}
+if (limit === 0 && hasFlag("--limit")) {
+  console.error("--limit must be a positive number");
+  process.exit(2);
+}
+
+// Minimal strict RFC-4180 CSV parser (handles quoted fields, embedded commas/newlines, "" escapes).
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQuotes) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i += 1; }
+        else inQuotes = false;
+      } else field += c;
+    } else if (c === '"') {
+      inQuotes = true;
+    } else if (c === ",") {
+      row.push(field); field = "";
+    } else if (c === "\n") {
+      row.push(field); field = "";
+      rows.push(row); row = [];
+    } else if (c !== "\r") {
+      field += c;
+    }
+  }
+  if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+function toCsv(rows) {
+  return rows
+    .map((row) => row.map((v) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)).join(","))
+    .join("\n") + "\n";
+}
+
+const text = readFileSync(input, "utf8");
+const parsed = parseCsv(text);
+const header = parsed[0];
+const urlIdx = header.indexOf("url");
+if (urlIdx < 0) { console.error("input CSV has no url column"); process.exit(2); }
+const matrixRows = parsed.slice(1).filter((r) => r.length > 1);
+console.log(`Loaded ${matrixRows.length} matrix rows from ${input}`);
+
+const UA = "HostdebitMedia-Release-Audit/1.0 (read-only HTTP validation; no form submission)";
+const MAX_REDIRECTS = 10;
+const TIMEOUT_MS = 15000;
+
+function classifyError(error) {
+  const msg = String(error?.cause?.message ?? error?.message ?? error);
+  if (/ENOTFOUND|EAI_AGAIN|getaddrinfo/i.test(msg)) return "DNS";
+  if (/CERT|TLS|SSL/i.test(msg)) return "TLS";
+  if (/TimeoutError|aborted|timeout/i.test(msg)) return "TIMEOUT";
+  if (/ECONNREFUSED|ECONNRESET|EHOSTUNREACH|fetch failed|network/i.test(msg)) return "NETWORK";
+  return "NETWORK";
+}
+
+async function fetchWithChain(url) {
+  const started = Date.now();
+  const chain = [];
+  let current = url;
+  let status = 0;
+  let contentType = "";
+  let finalUrl = url;
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    const response = await fetch(current, {
+      method: "GET",
+      redirect: "manual",
+      headers: { "user-agent": UA, accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    status = response.status;
+    contentType = response.headers.get("content-type") ?? "";
+    if ([301, 302, 303, 307, 308].includes(status)) {
+      const location = response.headers.get("location");
+      if (!location) { chain.push(`${status} (no Location)`); break; }
+      chain.push(`${status}->${location}`);
+      current = new URL(location, current).toString();
+      try { await response.body?.cancel(); } catch { /* body already consumed */ }
+      continue;
+    }
+    finalUrl = current;
+    const body = await response.text();
+    let canonical = "";
+    if (/text\/html/i.test(contentType)) {
+      const match = body.match(/<link[^>]+rel=["']canonical["'][^>]*href=["']([^"']+)["']/i)
+        ?? body.match(/<link[^>]+href=["']([^"']+)["'][^>]*rel=["']canonical["']/i);
+      if (match) canonical = match[1];
+    }
+    return {
+      status: String(status),
+      redirect_chain: chain.join(" ; ") || "NONE",
+      final_url: finalUrl,
+      content_type: contentType,
+      response_time_ms: String(Date.now() - started),
+      canonical,
+      error_class: status >= 500 ? "HTTP_5XX" : status >= 400 ? "HTTP_4XX" : "NONE",
+    };
+  }
+  return {
+    status: String(status),
+    redirect_chain: chain.join(" ; "),
+    final_url: current,
+    content_type: contentType,
+    response_time_ms: String(Date.now() - started),
+    canonical: "",
+    error_class: "REDIRECT_LOOP",
+  };
+}
+
+const blankResult = () => ({
+  status: "NOT_RUN", redirect_chain: "NOT_RUN", final_url: "NOT_RUN", content_type: "NOT_RUN",
+  response_time_ms: "NOT_RUN", canonical: "NOT_RUN", error_class: "NOT_RUN",
+});
+const outHeader = [
+  "url",
+  "production_status", "production_redirect_chain", "production_final_url", "production_content_type", "production_response_time_ms", "production_canonical", "production_error_class",
+  "preview_status", "preview_redirect_chain", "preview_final_url", "preview_content_type", "preview_response_time_ms", "preview_canonical", "preview_error_class",
+  "verified_at",
+];
+
+const outRows = [outHeader];
+let executed = 0;
+for (const row of matrixRows) {
+  const url = row[urlIdx];
+  const rec = { ...blankResult(), preview_status: "NOT_RUN", preview_redirect_chain: "NOT_RUN", preview_final_url: "NOT_RUN", preview_content_type: "NOT_RUN", preview_response_time_ms: "NOT_RUN", preview_canonical: "NOT_RUN", preview_error_class: "NOT_RUN" };
+  const shouldRun = (limit === 0 || executed < limit) && (!only || url.includes(only));
+  if (shouldRun) {
+    try {
+      const result = await fetchWithChain(url);
+      Object.assign(rec, result);
+    } catch (error) {
+      rec.status = "ERROR";
+      rec.error_class = classifyError(error);
+    }
+    if (previewOrigin) {
+      try {
+        const path = new URL(url).pathname + new URL(url).search;
+        const result = await fetchWithChain(new URL(path, previewOrigin).toString());
+        Object.assign(rec, {
+          preview_status: result.status,
+          preview_redirect_chain: result.redirect_chain,
+          preview_final_url: result.final_url,
+          preview_content_type: result.content_type,
+          preview_response_time_ms: result.response_time_ms,
+          preview_canonical: result.canonical,
+          preview_error_class: result.error_class,
+        });
+      } catch (error) {
+        rec.preview_status = "ERROR";
+        rec.preview_error_class = classifyError(error);
+      }
+    }
+    executed += 1;
+    rec.verified_at = new Date().toISOString();
+    console.log(`[${executed}] ${url} -> prod=${rec.status}${previewOrigin ? ` preview=${rec.preview_status}` : ""} ${rec.error_class || ""}`);
+  } else {
+    rec.verified_at = "NOT_RUN";
+    console.log(`[-] ${url} -> NOT_RUN (not executed in this invocation)`);
+  }
+  outRows.push([url, rec.status, rec.redirect_chain, rec.final_url, rec.content_type, rec.response_time_ms, rec.canonical, rec.error_class,
+    rec.preview_status, rec.preview_redirect_chain, rec.preview_final_url, rec.preview_content_type,
+    rec.preview_response_time_ms, rec.preview_canonical, rec.preview_error_class, rec.verified_at]);
+}
+
+writeFileSync(output, toCsv(outRows));
+console.log("");
+console.log(`Wrote ${outRows.length - 1} rows to ${output} (executed=${executed}, NOT_RUN=${outRows.length - 1 - executed}).`);
+console.log("Unexecuted rows remain NOT_RUN; no HTTP result was invented.");

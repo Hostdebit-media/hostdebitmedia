@@ -35,3 +35,60 @@ Notes: dimensions/format for the six objects are not recorded anywhere in the re
 2. Copy the reviewed objects into the isolated Preview bucket under their exact original keys (this step requires authorization; Production R2 must not be modified).
 3. Only then add `id → filename` entries to `src/lib/media.ts`, extend the release-gate media test from the 37 approved paths to the new total, and rebuild.
 4. Until then, candidate pages for these six articles intentionally render without a cover image and without `og:image` — matching the documented hold, not a defect.
+
+## Approval requirements and follow-up procedure (round 2, 2027-01-01)
+
+### Exact approval evidence required per ID
+
+The image-review registry must record **all** of the following for an ID to be
+promotable; anything less reproduces the current "provenance claims, not a
+completed approval event" state:
+
+1. Reviewer identity (the human who visually inspected the rendered asset).
+2. Review timestamp.
+3. Which R2 object was reviewed — for `a19399b0…` explicitly decide
+   `original` vs the unreviewed `fallback.webp` (the manifest records the
+   fallback exists but has no review record).
+4. Visual verdict: correct subject, no offensive/wrong content, matches the
+   article's editorial intent.
+5. Rights/provenance verification: confirm the declared `editorial-upload` /
+   credit `Hostdebitmedia` / rights `Original editorial graphic` against the
+   actual asset source (was it genuinely produced in-house? any third-party
+   content embedded in the graphic?).
+6. Dimensions/variant check: confirm `card/` and `social/` variants exist or
+   note that only the primary object exists.
+
+Suggested registry row template (one per ID):
+
+```
+image_id:            <uuid>
+page:                <published path>
+object_reviewed:     editorial/<uuid>/<variant>
+reviewer:            <name>
+reviewed_at:         <ISO timestamp>
+visual_verdict:      PASS/FAIL + notes
+rights_verification: evidence/notes
+fallback_decision:   (a19399b0 only) original | fallback.webp | re-upload
+decision:            APPROVED | REJECTED | STILL PENDING
+```
+
+### Subsequent procedure after approval (per ID or batch)
+
+1. Record the registry rows above (human step — cannot be automated and will
+   not be simulated by an agent).
+2. Copy the approved objects into the isolated Preview bucket under their exact
+   original keys (`editorial/<uuid>/<file>`), matching the convention used for
+   the 37 approved images; verify key + byte counts + etags against Production
+   source objects. Requires authorization; Production R2 untouched.
+3. Extend `src/lib/media.ts` with `"<uuid>": "<filename>.<ext>"` entries in the
+   approved-editorial-media map — **only** for IDs with complete registry rows.
+4. Extend `tests/release-gate.test.mjs` media-path expectations from the 37
+   approved paths to the new total and update `docs/MEDIA-AND-DOWNLOADS.md` counts.
+5. `npm run check && npm run build`; verify the affected article pages now emit
+   cover images + og:image with the served URLs (source-level), and confirm
+   `/media/editorial/<uuid>/<file>` resolves on Preview (runtime step, authorized session).
+6. Update `go-live-state.json` step 4 and the deliverable report.
+
+Until every step above completes for a given ID, that ID stays out of the
+allowlist and its page intentionally renders without a cover image. No ID was
+approved, allowlisted, or copied in this round.

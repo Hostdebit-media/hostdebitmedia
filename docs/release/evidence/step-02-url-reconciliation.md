@@ -176,3 +176,30 @@ Status: replacement baseline **validated and current** as of this addendum; hist
 81-URL reconciliation remains **BLOCKED BY EXTERNAL REQUIREMENT** (original export
 unavailable; owner-confirmed). No URL was invented; no HTTP status, redirect or
 canonical claim was made from source-level inspection.
+
+## Addendum — HTTP validation procedure prepared, not executed (2027-01-01, round 2)
+
+`scripts/validate-url-matrix.mjs` is committed and ready to run in an authorized
+environment. It performs **read-only GET requests only** (no form submissions, no
+authentication, no cookies) against all 81 rows of
+`step-02-url-matrix-2026-12-31.csv`, recording per row: exact URL, HTTP status,
+redirect chain and final destination, content type, response time (ms), canonical
+URL extracted from the final HTML when present, error classification
+(DNS/TLS/TIMEOUT/NETWORK/REDIRECT_LOOP/HTTP_4XX/HTTP_5XX), and the same set
+against an authorized Preview origin via `--preview`.
+
+Design guarantees, verified with a limited `--limit 2` self-test in the
+preparation environment (requests blocked by that environment's egress policy and
+honestly recorded as errors; committed output remains absent):
+
+- Every one of the 81 rows always appears in the output file; rows not processed
+  keep `NOT_RUN` in every result column. No HTTP status, redirect or canonical
+  value is ever synthesized.
+- Default output path `docs/release/evidence/step-02-url-http-validation.csv`
+  must only be committed with real, executed results.
+- A Preview deployment is NOT required or triggered by this script; the Preview
+  column activates only when an authorized Preview origin is passed explicitly.
+
+Execution remains BLOCKED BY EXTERNAL REQUIREMENT: this environment has no
+network route to `hostdebitmedia.com` and no authorized Preview origin; running
+the matrix is a human/authorized-session step.

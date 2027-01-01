@@ -47,3 +47,43 @@ Reconstructing the missing bytes locally would produce a **new, different file**
 ## 6. Safety boundary
 
 No R2 object, D1 record, binding, DNS or secret was read from or written to any live system in this session. No file was deleted. Production approval remains false.
+
+## 7. Authorized-copy runbook (round 2, 2027-01-01) — ready to execute
+
+Operational procedure for an authorized session with Preview-bucket access
+(`hdmedia-media-preview`, R2 read). R2 remains untouched; Production R2 is never
+read or written here. Integrity checking is operationalized in
+`scripts/verify-toolkit-integrity.mjs` (self-tested: rejects the known-truncated
+local file with exit 1 on all 7 checks; passes a structurally valid fixture on
+all 8 checks with matching fixture fingerprints).
+
+1. **Preserve evidence first (already done):** the truncated local file stays in
+   place at `public/downloads/agency-operations-toolkit-v2.xlsx` (17,983 bytes,
+   md5 `7228cbe0accc7eafc090cdafeca0aace`) until a verified copy exists.
+2. **Download** the authoritative object to a temporary location:
+   `npx wrangler r2 object get "hdmedia-media-preview/downloads/agency-operations-toolkit-v2.xlsx" --file /tmp/toolkit-download.xlsx`
+   (or the bucket's console/API equivalent). Never against `hdmedia-media-production`.
+3. **Verify integrity — automated gate:**
+   `node scripts/verify-toolkit-integrity.mjs /tmp/toolkit-download.xlsx`
+   Expected: all checks PASS and exit code 0 —
+   - file size = 31,266 bytes;
+   - md5 = `739cb704a7ee6fcb57ceb659ba1de2a2` (equals the R2 etag from the object matrix);
+   - ZIP EOCD present, CD offset/size consistent;
+   - central-directory record count = EOCD entry count = local-header count, name sets equal;
+   - every entry inflates with matching CRC-32 and uncompressed size (verified against the central directory);
+   - `xl/workbook.xml` balanced XML declaring 10 worksheets.
+   Do not proceed on any FAIL. A FAIL means the copy is not the authoritative object.
+4. **Verify integrity — manual gate:** open `/tmp/toolkit-download.xlsx` in
+   Excel/Numbers/Sheets; confirm all 10 sheets render (task sheet, calculators,
+   reporting and approval sheets) and no repair prompt appears.
+5. **Replace the local file:** `cp /tmp/toolkit-download.xlsx public/downloads/agency-operations-toolkit-v2.xlsx`
+   and commit with the forensic evidence reference in the message.
+6. **Re-validate repository checks:** re-run the download-object matrix comparison
+   (29/29) and `node scripts/verify-toolkit-integrity.mjs` (defaults) — both must pass.
+7. **Record:** update `docs/release/go-live-state.json` step 3 and the final
+   deliverable report; classification becomes RESOLVED AND TESTED.
+8. **Rollback:** keep the truncated file's md5 and the `c181247` commit reference in
+   the commit message so the prior state can be restored by `git revert` if needed.
+
+Scope note: this procedure only changes a file inside the git working tree. It
+performs a read from the Preview bucket and no write to any Cloudflare resource.

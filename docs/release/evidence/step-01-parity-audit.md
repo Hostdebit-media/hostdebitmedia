@@ -66,3 +66,43 @@ The existing validation run `53139273578` on commit `fb12e78366bcabf95620b125710
 
 **Disposition:** Step 01 remains BLOCKED. Do not enable Contact or Newsletter, and do not treat the passing CI run as acceptance evidence for these live features. Restore the homepage modules and CTA destinations from authoritative Production content, then deploy to isolated Preview only after a separately approved deployment and preflight. Production remains untouched.
 
+## Iteration — homepage and public archive parity corrections (2027-01-01 UTC)
+
+Production reference pages were read directly:
+
+- Homepage: https://hostdebitmedia.com/
+- Software archive: https://hostdebitmedia.com/software/
+- Workflows archive: https://hostdebitmedia.com/workflows/
+- Start here: https://hostdebitmedia.com/start-here/
+- About: https://hostdebitmedia.com/about/
+- Editorial policy: https://hostdebitmedia.com/editorial-policy/
+- Evaluation methodology: https://hostdebitmedia.com/how-we-test/
+- Disclosures: https://hostdebitmedia.com/disclosures/
+
+### Source corrections committed to `fix/newsletter-analytics-consent`
+
+1. `src/pages/index.astro` now restores the documented Production homepage content hierarchy: original H1 and introduction, editorial profile CTA, Start here / Compare software actions, featured published software comparison, topic paths, editor's workflow pick, curated workflow and software cards, template library with the 18-worksheet toolkit CTA, recent updates and newsletter CTA.
+2. Homepage cards use published snapshot records where available. The paths for the three workflow cards and three software cards were checked against the corresponding Production links; no fabricated content snapshot is inserted if a selected record is absent.
+3. `src/pages/[section].astro` now restores the featured Content Snare alternatives guide module on the Software archive and excludes that item from the grouped list to avoid duplication. The evidence label explicitly says documentation-based research / proposed trials; no hands-on testing claim is introduced.
+4. No editorial image was added: Production's image references still require a confirmed approved asset mapping. Existing media review constraints remain in force.
+
+### Validation
+
+GitHub Actions run #397, run ID `53140995398`, commit `abab1c4302ed74d2f948e9c76ff9857e69f928d3`, completed successfully:
+- dependency installation: success;
+- unit and schema tests: success;
+- Astro diagnostics: success;
+- production build (no deployment): success.
+
+This was a validation-only workflow. It did not deploy the Worker or change Cloudflare resources.
+
+### Remaining parity gaps / acceptance boundary
+
+- The Software and Workflows archives still need a complete item-by-item check of ordering, card metadata and image references against Production. The Software featured text module is restored, but image parity is not.
+- The institutional pages (About, Editorial policy, How we evaluate, Disclosures) and Start here have corresponding content in the candidate source; source inspection is not a substitute for deployed Preview HTML comparison.
+- The global header/footer links are represented in candidate components, but runtime navigation parity remains unverified.
+- Contact and Newsletter remain disabled in the candidate until their Preview bindings/secrets and isolated runtime checks are complete. The homepage newsletter CTA points to the information page; it does not imply subscription activation.
+- No fresh Preview runtime HTML, HTTP status/header crawl, or browser interaction validation was possible without deploying the candidate. Preview deployment remains pending explicit authorization.
+
+**Disposition:** Step 01 remains BLOCKED pending an approved isolated Preview deployment and route-by-route runtime acceptance. The homepage and Software featured-guide source gaps have been corrected; this is not a release approval. Production remains untouched.
+

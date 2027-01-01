@@ -98,6 +98,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
     return json(400, { error: "Invalid request body." });
   }
 
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    return json(400, { error: "Invalid request body." });
+  }
+
   const validation = normalizeContactInput(input);
   if (!validation.ok) {
     if (validation.reason === "spam") return json(200, { ok: true });

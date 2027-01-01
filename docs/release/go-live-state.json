@@ -90,7 +90,7 @@
         "docs/release/evidence/blocker-resolution-2027-01-01.md",
         "docs/release/evidence/final-audit-report-2027-01-01.md"
       ],
-      "note": "Round-2 validation on 2027-01-01 after the wrangler override: npm audit 4 findings (1 critical, 2 high, 1 low), npm test 19/19, test:schema 6/6, check 0/0/0, build Complete. Dist re-audited: 44/44 JSON-LD parse (1 homepage @graph + 43 Article), sitemap 66 unique locs, 100/100 internal hrefs resolve, /software/ 19 cards + featured, /workflows/ 23 cards, 29/29 download handler-matrix mapping, homepage/archive editorial parity unchanged. Contact and Newsletter remain disabled; wrangler.jsonc untouched by dependency changes. GitHub Actions result for the round's terminal commit recorded in the session transcript and the branch Actions history."
+      "note": "Round-2 validation on 2027-01-01 after the wrangler override: npm audit 4 findings (1 critical, 2 high, 1 low), npm test 19/19, test:schema 6/6, check 0/0/0, build Complete. Dist re-audited: 44/44 JSON-LD parse (1 homepage @graph + 43 Article), sitemap 66 unique locs, 100/100 internal hrefs resolve, /software/ 19 cards + featured, /workflows/ 23 cards, 29/29 download handler-matrix mapping, homepage/archive editorial parity unchanged. Contact and Newsletter remain disabled; wrangler.jsonc untouched by dependency changes. GitHub Actions result for the round-2 terminal commit: Validate run 53152832205 completed/success."
     },
     {
       "step": 9,

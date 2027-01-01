@@ -106,3 +106,20 @@ This was a validation-only workflow. It did not deploy the Worker or change Clou
 
 **Disposition:** Step 01 remains BLOCKED pending an approved isolated Preview deployment and route-by-route runtime acceptance. The homepage and Software featured-guide source gaps have been corrected; this is not a release approval. Production remains untouched.
 
+
+## Iteration — archive ordering and approved media restoration (2027-01-01 UTC)
+
+The live Production archive HTML was inspected directly for `/software/` and `/workflows/`. It establishes the editorial group order and item order used in this correction. Candidate source changes on `fix/newsletter-analytics-consent`:
+
+1. `src/pages/[section].astro` now uses explicit path order arrays matching the live Production archive ordering: 19 Software records (including the featured item) and 23 Workflows records. Group membership was aligned for Planable vs RecurPost and the website content checklist so these cards do not fall into an unintended catch-all section.
+2. Archive cards and the featured Software card now render images only through `getApprovedEditorialImage()` from `src/lib/media.ts`. This uses the existing editorial media allowlist; unapproved snapshot image IDs remain omitted.
+3. `src/pages/index.astro` now uses the same approved-media helper for the featured comparison, featured workflow, and curated Software/Workflow cards.
+4. The stale homepage Zapier destination was corrected to `/software/zapier-alternatives-small-agencies/`.
+
+The public Production archive inspection confirms the displayed card order and the image-backed card pattern. The candidate implementation uses the existing approved media registry and existing `/media/editorial/` route. The actual candidate image responses and HTML rendering remain unverified without deploying the candidate.
+
+GitHub Actions #401 (run ID `53142158791`) completed successfully on the archive-ordering commit `f510f4c26356a6aa580a79823369d5519cd508a6`. It predates the final homepage-image and group-membership commits and is not final validation evidence for the current branch head.
+
+GitHub Actions #403 (run ID `53142203260`) was queued for current commit `eb3195a38495388f665e52df887adcdbf4242a9f` at the time of this update. Its result must be checked before acceptance.
+
+**Disposition:** source-level archive parity has been materially improved, but Step 01 remains BLOCKED until current-head CI succeeds and the remaining route/media/runtime acceptance is addressed. No Preview or Production deployment, merge, Worker/D1/R2/DNS change was performed. Production approval remains false.

@@ -48,3 +48,21 @@ The connected GitHub integration does not expose a local git working tree, so th
 ## Safety
 
 No Production Worker, Production D1, Production R2, main branch, or PR merge was modified. Production approval remains false.
+
+## Iteration — live Production vs current candidate (2027-01-01 UTC)
+
+Read-only observations from the public Production pages and source inspection of `fix/newsletter-analytics-consent`:
+
+| Area | Production public page | Candidate branch | Assessment |
+|---|---|---|---|
+| Homepage | Current page includes a featured workflow, software and template modules, recent updates, and an active newsletter subscription form. | `src/pages/index.astro` has a different section structure and ends with an RSS-only newsletter panel. | Editorial and conversion parity is not established; the homepage requires a section-by-section comparison before correction. |
+| Contact | `/contact/` currently exposes a message form. | `src/pages/contact.astro` renders the form only when all Contact bindings and secrets are present; `wrangler.jsonc` keeps `CONTACT_ENABLED=false`. The current Preview Worker inspection also found no Turnstile secret binding. | Candidate deliberately fails closed. Do not enable until the Preview Turnstile secret is provisioned and the endpoint is validated without real submissions. |
+| Newsletter | `/newsletter/` and the homepage currently expose subscription forms. | `src/pages/newsletter.astro` and the homepage keep subscriptions unavailable / RSS-only while `NEWSLETTER_ENABLED=false`. | Candidate deliberately fails closed. Its Preview D1 and rate-limit bindings are declared in Wrangler but runtime deployment and end-to-end tests are still outstanding. |
+| Topics index | Candidate contains `src/pages/topics/index.astro` and `/topics/` in `src/pages/sitemap.xml.ts`. | The 81-row owner-provided current URL export did not include `/topics/`. | This is an export coverage discrepancy, not a missing sitemap source entry. Production accessibility of `/topics/` could not be confirmed by the public reader. |
+
+The public reader exposed page content but not reliable HTTP status codes, response headers, or full redirect chains. These observations are content/parity evidence only, not an HTTP crawl.
+
+The existing validation run `53139273578` on commit `fb12e78366bcabf95620b125710d1c94532aed52` completed successfully for unit/schema tests, Astro diagnostics and a production build. It did not deploy and does not validate the current Production-to-candidate runtime parity.
+
+**Disposition:** Step 01 remains BLOCKED. Do not enable Contact or Newsletter, and do not treat the passing CI run as acceptance evidence for these live features. Restore the homepage modules and CTA destinations from authoritative Production content, then deploy to isolated Preview only after a separately approved deployment and preflight. Production remains untouched.
+

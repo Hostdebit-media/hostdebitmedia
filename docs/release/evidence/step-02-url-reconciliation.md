@@ -142,3 +142,37 @@ The owner supplied `Markdown collé.md`. It contains **81 URL rows, 81 unique UR
 The direct Production sitemap and robots endpoints, plus representative Preview routes, remained inaccessible through the available web reader. No reliable direct HTTP crawler was available in this iteration. HTTP status, redirect chain, canonical, robots, response MIME/headers and inbound-link count are therefore **not verified**. The matrix is a source/data reconciliation, not a completed runtime crawl. Keep Step 02 `IN_PROGRESS` until these checks are performed. The original historical 81-URL export remains unavailable.
 
 Safety: D1 and R2 were queried read-only; no writes, copies, deletes, Worker changes, deployment, merge or PR state change occurred.
+
+## Addendum — blocker-resolution round re-validation (2027-01-01)
+
+Branch `arena/f3cb2cd1-hostdebitmedia`. Read-only re-validation of the owner-provided
+81-row current URL export (`step-02-url-matrix-2026-12-31.csv`, 81 data rows, 81 unique
+URL strings, every row `http_status_verification=NOT_RUN`) against the current release
+candidate build. The original 2026-12-29 historical crawl export remains **BLOCKED**
+(owner-confirmed unavailable on 2026-12-31); this addendum updates the *replacement
+baseline* only and makes no historical-parity claim.
+
+Re-verified this session (source-level, no HTTP tests):
+
+1. **43/43** snapshot `content.full_path` values are present in the 81-row export
+   (recomputed from `migration/source-content/*.json` against the matrix CSV).
+2. **16/16** download URLs in the export map to published D1 records, handler entries
+   in `src/pages/downloads/[slug].ts` and exact R2 object keys
+   (`step-02-download-object-matrix-2026-12-31.csv`).
+3. The candidate sitemap now has **66 unique locs** (1 homepage, 21 `/software/`,
+   24 `/workflows/`, 6 `/templates/`, 4 `/topics/`, 10 institutional/static),
+   re-counted from the current build.
+4. Delta vs the export, explained: `/cookies/` and `/topics/` were **added to the
+   sitemap after the export was taken** (P0 sitemap fix and topics-index fix), so they
+   appear in the candidate sitemap but not in the 81-row export. Both are *additions*,
+   not regressions; no export row was lost.
+5. `/rss.xml` remains a documented route outside the sitemap source (unchanged from the
+   previous addendum).
+6. The candidate sitemap intentionally contains no `/downloads/` URLs; the 16 download
+   landing URLs in the export are reachable handler routes
+   (`dist/_routes.json` serves them dynamically), not sitemap-listed pages.
+
+Status: replacement baseline **validated and current** as of this addendum; historical
+81-URL reconciliation remains **BLOCKED BY EXTERNAL REQUIREMENT** (original export
+unavailable; owner-confirmed). No URL was invented; no HTTP status, redirect or
+canonical claim was made from source-level inspection.

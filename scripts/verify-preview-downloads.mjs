@@ -1,4 +1,3 @@
-import assert from "node:assert/strict";
 
 const base = process.env.PREVIEW_URL || "https://hostdebitmedia-preview.hdmd.workers.dev";
 const origin = new URL(base).origin;

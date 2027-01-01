@@ -1,174 +1,249 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
-import { getEffectiveContentType, getPublishedContent } from "../lib/content";
+import { getEffectiveContentType, getPublishedContent, type ContentSnapshotData } from "../lib/content";
 import { getApprovedEditorialImage } from "../lib/media";
 
 export const prerender = true;
 
+type CatalogEntry = {
+  id: string;
+  data: {
+    content: { full_path: string; content_type: string };
+    published_revision: { title: string; excerpt: string };
+  };
+};
+
+type GroupConfig = {
+  title: string;
+  description: string;
+  paths: string[];
+};
+
+const formatDate = (value?: string | null) => {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(date);
+};
+
+const getUpdatedDate = (data: ContentSnapshotData) =>
+  formatDate(data.content.public_modified_at || data.content.published_at || data.published_revision.created_at);
+
+/**
+ * Explicit, exclusive group membership and order verified against the live
+ * public Production archives on 2027-01-01. Regex matching against free-text
+ * titles/excerpts caused cards to be duplicated across groups.
+ */
+const editorialGroups: Record<"software" | "workflows", GroupConfig[]> = {
+  software: [
+    {
+      title: "Tools for client onboarding",
+      description: "Compare intake, client portal and onboarding software for getting new client work started.",
+      paths: [
+        "/software/client-onboarding-software-small-agencies/",
+        "/software/best-client-portals-small-agencies/",
+        "/software/content-snare-agency-onboarding-guide/",
+        "/software/manyrequests-client-portal-client-view/",
+      ],
+    },
+    {
+      title: "Tools for client reporting",
+      description: "Explore reporting platforms, pricing models and software choices for communicating client results.",
+      paths: [
+        "/software/choose-client-reporting-software/",
+        "/software/agencyanalytics-pricing/",
+        "/software/dashthis-vs-agencyanalytics-10-clients/",
+        "/software/agencyanalytics-alternatives/",
+        "/software/seo-client-reporting-tools/",
+      ],
+    },
+    {
+      title: "Tools for content approvals",
+      description: "Find software comparisons for reviewing feedback, managing revisions and securing client sign-off.",
+      paths: [
+        "/software/content-approval-software-small-agencies/",
+        "/software/filestage-vs-ziflow-small-agencies/",
+      ],
+    },
+    {
+      title: "Automation and integrations",
+      description: "Compare automation platforms and understand which approach fits your agency workflows.",
+      paths: [
+        "/software/make-vs-zapier-agencies/",
+        "/software/zapier-alternatives-small-agencies/",
+        "/software/make-pricing-agency-workflows/",
+        "/software/n8n-vs-make-small-agency/",
+      ],
+    },
+    {
+      title: "Software for running your agency",
+      description: "Practical guidance for choosing an agency software stack, client portals and everyday operational tools.",
+      paths: [
+        "/software/three-person-agency-stack/",
+        "/software/choosing-agency-software/",
+        "/software/planable-vs-recurpost/",
+        "/software/agency-calculator-library/",
+      ],
+    },
+  ],
+  workflows: [
+    {
+      title: "Client onboarding",
+      description: "Turn a signed agreement into a well-run project.",
+      paths: [
+        "/workflows/automate-client-onboarding-make/",
+        "/workflows/client-portal-setup-checklist/",
+        "/workflows/digital-agency-client-kickoff-agenda/",
+        "/workflows/client-onboarding-questionnaire/",
+        "/workflows/client-intake-form/",
+        "/workflows/client-onboarding-checklist/",
+      ],
+    },
+    {
+      title: "Client reporting",
+      description: "Make progress reports support better conversations.",
+      paths: [
+        "/workflows/automated-client-reporting/",
+        "/workflows/write-client-report-commentary/",
+        "/workflows/client-reporting-workflow/",
+      ],
+    },
+    {
+      title: "Content approvals",
+      description: "Keep feedback and client sign-off moving.",
+      paths: [
+        "/workflows/agency-content-calendar-client-approval-template/",
+        "/workflows/creative-brief-template-small-agencies/",
+        "/workflows/collect-client-feedback-agency-projects/",
+        "/workflows/client-approval-workflow/",
+      ],
+    },
+    {
+      title: "Across the work",
+      description: "Additional guides that support more than one part of the agency workflow.",
+      paths: [
+        "/workflows/client-sign-off-template/",
+        "/workflows/website-content-checklist-template/",
+        "/workflows/client-welcome-packet-template/",
+        "/workflows/client-onboarding-email-template/",
+        "/workflows/agency-research-library/",
+        "/workflows/agency-retainer-scope-template/",
+        "/workflows/client-communication-plan-small-agency/",
+        "/workflows/agency-account-manager-handoff-checklist/",
+        "/workflows/client-offboarding-checklist-digital-agencies/",
+        "/workflows/agency-automation-audit-checklist/",
+      ],
+    },
+  ],
+};
 
 export async function getStaticPaths() {
   const sections = {
-    software: {
-      title: "Software comparisons for small agencies.",
-      description: "Compare software, understand pricing and explore alternatives for client onboarding, reporting, approvals and everyday agency operations.",
-      eyebrow: "TOOLS FOR THE WAY YOU WORK",
-      pathPrefix: "/software/",
-      groups: [
-        { title: "Tools for client onboarding", description: "Compare intake, client portal and onboarding software for getting new client work started.", match: /onboard|intake|client-portal|portal/ },
-        { title: "Tools for client reporting", description: "Explore reporting platforms, pricing models and software choices for communicating client results.", match: /report|analytics|dashboard|seo/ },
-        { title: "Tools for content approvals", description: "Find software comparisons for reviewing feedback, managing revisions and securing client sign-off.", match: /approv|content|review|filestage|ziflow/ },
-        { title: "Automation and integrations", description: "Compare automation platforms and understand which approach fits your agency workflows.", match: /automation|make|zapier|n8n|integrat/ },
-        { title: "Software for running your agency", description: "Practical guidance for choosing an agency software stack, client portals and everyday operational tools.", match: /agency-stack|agency-software|operations|calculator|planable|recurpost/ },
-      ],
+  software: {
+    title: "Software comparisons for small agencies.",
+    description: "Compare software, understand pricing and explore alternatives for client onboarding, reporting, approvals and everyday agency operations.",
+    eyebrow: "TOOLS FOR THE WAY YOU WORK",
+    pathPrefix: "/software/",
+  },
+  workflows: {
+    title: "Agency workflows for better client work.",
+    description: "Build repeatable ways to welcome clients, gather information, report progress and make approval decisions. Each guide helps your team clarify the next action, the owner and the handoff.",
+    eyebrow: "MAKE THE WORK FLOW",
+    pathPrefix: "/workflows/",
+  },
+  templates: {
+    title: "Templates and useful resources",
+    description: "Practical starting points, checklists and resources for organising everyday agency work.",
+    eyebrow: "PUT IDEAS INTO PRACTICE",
+    pathPrefix: null,
+  },
+};
+  const templateCatalog: CatalogEntry[] = [
+  {
+    id: "template-client-approval-workflow-tracker",
+    data: {
+      content: { full_path: "/templates/client-approval-workflow-tracker/", content_type: "template" },
+      published_revision: {
+        title: "Client Approval Workflow Tracker Template for Agencies",
+        excerpt: "A free client approval CSV tracker: version, approver, decision date and evidence fields, a worked example, review wording and status rules for agencies.",
+      },
     },
-    workflows: {
-      title: "Agency workflows for better client work.",
-      description: "Build repeatable ways to welcome clients, gather information, report progress and make approval decisions. Each guide helps your team clarify the next action, the owner and the handoff.",
-      eyebrow: "MAKE THE WORK FLOW",
-      pathPrefix: "/workflows/",
-      groups: [
-        { title: "Client onboarding", description: "Turn a signed agreement into a well-run project.", match: /onboard|intake|kickoff|client-portal/ },
-        { title: "Client reporting", description: "Make progress reports support better conversations.", match: /report|analytics/ },
-        { title: "Content approvals", description: "Keep feedback and client sign-off moving.", match: /approv|content-calendar|feedback|creative-brief/ },
-        { title: "Across the work", description: "Additional guides that support more than one part of the agency workflow.", match: /sign-off|welcome|communication|handoff|offboard|audit|scope|research|website-content-checklist/ },
-      ],
+  },
+  {
+    id: "template-client-intake",
+    data: {
+      content: { full_path: "/templates/client-intake/", content_type: "template" },
+      published_revision: {
+        title: "Client Intake Form Template for Small Agencies",
+        excerpt: "A free client intake form template for small agencies: 10 fields in six groups, the full question set, adaptation notes and a review checklist.",
+      },
     },
-    templates: {
-      title: "Templates and useful resources",
-      description: "Practical starting points, checklists and resources for organising everyday agency work.",
-      eyebrow: "PUT IDEAS INTO PRACTICE",
-      pathPrefix: null,
-      groups: [{ title: "Templates and resources", description: "Ready-to-edit resources for recurring agency work.", match: /.*/ }],
+  },
+  {
+    id: "template-client-onboarding-questionnaire",
+    data: {
+      content: { full_path: "/templates/client-onboarding-questionnaire/", content_type: "template" },
+      published_revision: {
+        title: "Client Onboarding Questionnaire Template (Free Download)",
+        excerpt: "A free client onboarding questionnaire for small agencies: 17 prompts in seven sections, the full question set on the page and adaptation notes.",
+      },
     },
-  };
+  },
+  {
+    id: "template-client-onboarding",
+    data: {
+      content: { full_path: "/templates/client-onboarding/", content_type: "template" },
+      published_revision: {
+        title: "Client Onboarding Excel Template With Owners and Deadlines",
+        excerpt: "A free client onboarding Excel template: a seven-column task sheet, 11 pre-written tasks, a filled fictional example, and rules for owners and evidence.",
+      },
+    },
+  },
+  {
+    id: "template-monthly-client-reporting",
+    data: {
+      content: { full_path: "/templates/monthly-client-reporting/", content_type: "template" },
+      published_revision: {
+        title: "Monthly Client Report Template (Free) + Checklist",
+        excerpt: "Copy a free monthly client report template with 12 checks, a performance table, next steps and a delivery record. Download the TXT file.",
+      },
+    },
+  },
+];
+
+
   const published = await getPublishedContent();
-  const templateCatalog = [
-    {
-      id: "template-client-approval-workflow-tracker",
-      data: {
-        content: { full_path: "/templates/client-approval-workflow-tracker/", content_type: "template" },
-        published_revision: {
-          title: "Client Approval Workflow Tracker Template for Agencies",
-          excerpt: "A free client approval CSV tracker: version, approver, decision date and evidence fields, a worked example, review wording and status rules for agencies.",
-        },
-      },
-    },
-    {
-      id: "template-client-intake",
-      data: {
-        content: { full_path: "/templates/client-intake/", content_type: "template" },
-        published_revision: {
-          title: "Client Intake Form Template for Small Agencies",
-          excerpt: "A free client intake form template for small agencies: 10 fields in six groups, the full question set, adaptation notes and a review checklist.",
-        },
-      },
-    },
-    {
-      id: "template-client-onboarding-questionnaire",
-      data: {
-        content: { full_path: "/templates/client-onboarding-questionnaire/", content_type: "template" },
-        published_revision: {
-          title: "Client Onboarding Questionnaire Template (Free Download)",
-          excerpt: "A free client onboarding questionnaire for small agencies: 17 prompts in seven sections, the full question set on the page and adaptation notes.",
-        },
-      },
-    },
-    {
-      id: "template-client-onboarding",
-      data: {
-        content: { full_path: "/templates/client-onboarding/", content_type: "template" },
-        published_revision: {
-          title: "Client Onboarding Excel Template With Owners and Deadlines",
-          excerpt: "A free client onboarding Excel template: a seven-column task sheet, 11 pre-written tasks, a filled fictional example, and rules for owners and evidence.",
-        },
-      },
-    },
-    {
-      id: "template-monthly-client-reporting",
-      data: {
-        content: { full_path: "/templates/monthly-client-reporting/", content_type: "template" },
-        published_revision: {
-          title: "Monthly Client Report Template (Free) + Checklist",
-          excerpt: "Copy a free monthly client report template with 12 checks, a performance table, next steps and a delivery record. Download the TXT file.",
-        },
-      },
-    },
-  ];
   return Object.entries(sections).map(([section, config]) => {
     const entries = section === "templates"
       ? templateCatalog
-      : published.filter(({ data }) =>
-          data.content.full_path.startsWith(config.pathPrefix ?? "/__none__/"),
-        );
+      : published.filter(({ data }) => data.content.full_path.startsWith(config.pathPrefix ?? "/__none__/"));
     return { params: { section }, props: { section, config, entries } };
   });
 }
 
+type ListingEntry = { data: ContentSnapshotData | CatalogEntry["data"] };
 const { section, config, entries } = Astro.props;
-const editorialOrder: Record<string, string[]> = {
-  software: [
-    "/software/client-onboarding-software-small-agencies/",
-    "/software/best-client-portals-small-agencies/",
-    "/software/content-snare-agency-onboarding-guide/",
-    "/software/manyrequests-client-portal-client-view/",
-    "/software/choose-client-reporting-software/",
-    "/software/agencyanalytics-pricing/",
-    "/software/dashthis-vs-agencyanalytics-10-clients/",
-    "/software/agencyanalytics-alternatives/",
-    "/software/seo-client-reporting-tools/",
-    "/software/content-approval-software-small-agencies/",
-    "/software/filestage-vs-ziflow-small-agencies/",
-    "/software/make-vs-zapier-agencies/",
-    "/software/zapier-alternatives-small-agencies/",
-    "/software/make-pricing-agency-workflows/",
-    "/software/n8n-vs-make-small-agency/",
-    "/software/three-person-agency-stack/",
-    "/software/choosing-agency-software/",
-    "/software/planable-vs-recurpost/",
-    "/software/agency-calculator-library/",
-  ],
-  workflows: [
-    "/workflows/automate-client-onboarding-make/",
-    "/workflows/client-portal-setup-checklist/",
-    "/workflows/digital-agency-client-kickoff-agenda/",
-    "/workflows/client-onboarding-questionnaire/",
-    "/workflows/client-intake-form/",
-    "/workflows/client-onboarding-checklist/",
-    "/workflows/automated-client-reporting/",
-    "/workflows/write-client-report-commentary/",
-    "/workflows/client-reporting-workflow/",
-    "/workflows/agency-content-calendar-client-approval-template/",
-    "/workflows/creative-brief-template-small-agencies/",
-    "/workflows/collect-client-feedback-agency-projects/",
-    "/workflows/client-approval-workflow/",
-    "/workflows/client-sign-off-template/",
-    "/workflows/website-content-checklist-template/",
-    "/workflows/client-welcome-packet-template/",
-    "/workflows/client-onboarding-email-template/",
-    "/workflows/agency-research-library/",
-    "/workflows/agency-retainer-scope-template/",
-    "/workflows/client-communication-plan-small-agency/",
-    "/workflows/agency-account-manager-handoff-checklist/",
-    "/workflows/client-offboarding-checklist-digital-agencies/",
-    "/workflows/agency-automation-audit-checklist/",
-  ],
-};
-const orderIndex = new Map((editorialOrder[section] ?? []).map((path, index) => [path, index]));
-const orderedEntries = [...entries].sort((a, b) =>
-  (orderIndex.get(a.data.content.full_path) ?? Number.MAX_SAFE_INTEGER) -
-  (orderIndex.get(b.data.content.full_path) ?? Number.MAX_SAFE_INTEGER)
-);
+const allEntries = entries as ListingEntry[];
+const byPath = new Map(allEntries.map((entry) => [entry.data.content.full_path, entry]));
 const featured = section === "software"
-  ? entries.find(({ data }) => data.content.full_path === "/software/content-approval-software-small-agencies/")
+  ? byPath.get("/software/content-snare-alternatives/") as { data: ContentSnapshotData } | undefined
   : undefined;
-const groups = config.groups.map((group) => ({
-  ...group,
-  entries: orderedEntries.filter(({ data }) =>
-    data.content.full_path !== featured?.data.content.full_path &&
-    group.match.test([data.content.full_path, data.published_revision.title, data.published_revision.excerpt].join(" ").toLowerCase())
-  ),
-}));
-const ungrouped = entries.filter(({ data }) => !groups.some((group) => group.entries.some((entry) => entry.data.content.full_path === data.content.full_path)));
+const featuredImage = featured ? getApprovedEditorialImage(featured.data.published_revision.image_id) : undefined;
+const groups: Array<{ title: string; description: string; entries: ListingEntry[] }> = section === "templates"
+  ? [{ title: "Templates and resources", description: "Ready-to-edit resources for recurring agency work.", entries: allEntries }]
+  : editorialGroups[section as "software" | "workflows"].map((group) => ({
+      title: group.title,
+      description: group.description,
+      entries: group.paths.flatMap((path) => {
+        const entry = byPath.get(path);
+        return entry ? [entry] : [];
+      }),
+    }));
+const groupedPaths = new Set(groups.flatMap((group) => group.entries.map((entry) => entry.data.content.full_path)));
+const ungrouped = allEntries.filter((entry) =>
+  !groupedPaths.has(entry.data.content.full_path) && entry.data.content.full_path !== featured?.data.content.full_path,
+);
+const groupId = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 ---
 <SiteLayout title={config.title} description={config.description} canonical={`https://hostdebitmedia.com/${Astro.params.section}/`} ogType="website">
   <main class="listing-shell">
@@ -178,17 +253,19 @@ const ungrouped = entries.filter(({ data }) => !groups.some((group) => group.ent
         <h1>{config.title}</h1>
         <p>{config.description}</p>
         {section === "software" && <p>Our guides distinguish published vendor information from hands-on testing, so you can see what each conclusion is based on. Explore the free <a href="/downloads/agency-operations-toolkit-v2/">Agency Operations Toolkit (Excel, v2.0)</a> with 18 worksheets for onboarding, reporting, approvals and software decisions.</p>}
-        {section === "workflows" && <p>Free working resource: <a href="/downloads/agency-operations-toolkit-v2/">Agency Operations Toolkit V2 (Excel)</a> — 18 editable worksheets, including onboarding, reporting, approvals and software decision records.</p>}
+        {section === "workflows" && <p><strong>Free working resource:</strong> <a href="/downloads/agency-operations-toolkit-v2/">Agency Operations Toolkit V2 (Excel)</a> — 18 editable worksheets, including onboarding, reporting, approvals and software decision records.</p>}
         <span class="listing-count">{entries.length} published {entries.length === 1 ? "guide" : "guides"}</span>
       </header>
       {featured && (
         <section class="featured-guide" aria-labelledby="featured-guide-title">
-          <p class="eyebrow">FEATURED GUIDE</p>
-          <div class="featured-guide__body">
+          <p class="eyebrow">Featured guide</p>
+          <div class={`featured-guide__body${featuredImage ? " featured-guide__body--with-image" : ""}`}>
+            {featuredImage && <img class="featured-guide__image" src={featuredImage} alt={featured.data.published_revision.title} loading="eager" decoding="async" />}
             <div>
               <p class="card-kicker">ALTERNATIVES GUIDE</p>
               <h2 id="featured-guide-title"><a href={featured.data.content.full_path}>{featured.data.published_revision.title}</a></h2>
               <p>{featured.data.published_revision.excerpt}</p>
+              <p class="guide-meta">{getUpdatedDate(featured.data) ? `Updated ${getUpdatedDate(featured.data)}` : ""} · Documentation-based · proposed trials</p>
               <a class="card-link" href={featured.data.content.full_path}>Explore alternatives ↗</a>
             </div>
             <p class="featured-guide__evidence">Documentation-based research · proposed trials. Product testing is not implied.</p>
@@ -197,26 +274,38 @@ const ungrouped = entries.filter(({ data }) => !groups.some((group) => group.ent
       )}
       <nav class="section-jump" aria-label="Jump to a topic">
         <span>Jump to a topic</span>
-        {groups.filter((group) => group.entries.length > 0).map((group) => <a href={`#${group.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>{group.title}</a>)}
+        {groups.filter((group) => group.entries.length > 0).map((group) => <a href={`#${groupId(group.title)}`}>{group.title}</a>)}
       </nav>
       {groups.filter((group) => group.entries.length > 0).map((group) => (
-        <section class="listing-group" id={group.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}>
+        <section class="listing-group" id={groupId(group.title)}>
           <header class="group-heading"><h2>{group.title}</h2><p>{group.description}</p></header>
           <div class="listing-grid">
-            {group.entries.map(({ data }) => (
-              <article class="listing-card">
-                <p class="card-kicker">{getEffectiveContentType(data.content).replaceAll("-", " ")}</p>
-                <h3><a href={data.content.full_path}>{data.published_revision.title}</a></h3>
-                <p>{data.published_revision.excerpt}</p>
-                <a class="card-link" href={data.content.full_path}>Read the guide <span aria-hidden="true">↗</span></a>
-              </article>
-            ))}
+            {group.entries.map(({ data }) => {
+              const image = "image_id" in data.published_revision ? getApprovedEditorialImage(data.published_revision.image_id) : undefined;
+              const date = "content" in data && "public_modified_at" in data.content ? getUpdatedDate(data as ContentSnapshotData) : null;
+              return (
+                <article class="listing-card">
+                  {image && <img class="listing-image" src={image} alt={data.published_revision.title} loading="lazy" decoding="async" />}
+                  <p class="card-kicker">{getEffectiveContentType(data.content).replaceAll("-", " ")}</p>
+                  <h3><a href={data.content.full_path}>{data.published_revision.title}</a></h3>
+                  <p>{data.published_revision.excerpt}</p>
+                  {date && <p class="guide-meta">Updated {date}{section === "software" ? " · Documentation-based · proposed trials" : ""}</p>}
+                  <a class="card-link" href={data.content.full_path}>Read the guide <span aria-hidden="true">↗</span></a>
+                </article>
+              );
+            })}
           </div>
         </section>
       ))}
-      {ungrouped.length > 0 && <section class="listing-group"><header class="group-heading"><h2>More guides</h2></header><div class="listing-grid">{ungrouped.map(({ data }) => <article class="listing-card"><p class="card-kicker">{getEffectiveContentType(data.content).replaceAll("-", " ")}</p><h3><a href={data.content.full_path}>{data.published_revision.title}</a></h3><p>{data.published_revision.excerpt}</p><a class="card-link" href={data.content.full_path}>Read the guide ↗</a></article>)}</div></section>}
+      {ungrouped.length > 0 && <section class="listing-group"><header class="group-heading"><h2>More guides</h2></header><div class="listing-grid">{ungrouped.map(({ data }: { data: ContentSnapshotData | CatalogEntry["data"] }) => <article class="listing-card"><p class="card-kicker">{getEffectiveContentType(data.content).replaceAll("-", " ")}</p><h3><a href={data.content.full_path}>{data.published_revision.title}</a></h3><p>{data.published_revision.excerpt}</p><a class="card-link" href={data.content.full_path}>Read the guide ↗</a></article>)}</div></section>}
       {entries.length === 0 && <p>No published resources are currently available in this section.</p>}
-      {section === "software" && <p class="method-link">How we evaluate: <a href="/how-we-test/">Read our methodology ↗</a></p>}
+      {section === "software" && (
+        <section class="method-link">
+          <h2>How we evaluate software</h2>
+          <p>We distinguish vendor documentation, published pricing and hands-on evaluation. Our guides explain what we verified and what remains uncertain.</p>
+          <a href="/how-we-test/">Read our methodology ↗</a>
+        </section>
+      )}
     </div>
   </main>
 </SiteLayout>
@@ -224,12 +313,16 @@ const ungrouped = entries.filter(({ data }) => !groups.some((group) => group.ent
 <style>
 .listing-shell { min-height: 55vh; padding: 4.5rem 0 2rem; }
 .featured-guide { margin: 2rem 0 1rem; padding: 1.4rem 0; border-top: 1px solid var(--color-line); border-bottom: 1px solid var(--color-line); }
-.featured-guide__body { display: grid; grid-template-columns: minmax(180px,.7fr) minmax(0,1.5fr) minmax(220px,.6fr); align-items: center; gap: 2rem; }\n.listing-image { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-sm); }\n.featured-guide__image { max-width: 320px; }
+.featured-guide__body { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(220px,.6fr); align-items: center; gap: 2rem; }
+.featured-guide__body--with-image { grid-template-columns: minmax(180px,.7fr) minmax(0,1.5fr) minmax(220px,.6fr); }
+.listing-image { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-sm); margin-bottom: 1rem; }
+.featured-guide__image { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-sm); max-width: 320px; }
 .featured-guide h2 { max-width: 760px; margin: .5rem 0; font-family: var(--font-display); font-size: clamp(1.8rem,3.5vw,2.7rem); font-weight: 500; line-height: 1.12; }
 .featured-guide h2 a { color: inherit; text-decoration: none; }
 .featured-guide__body > div > p:not(.card-kicker) { max-width: 720px; color: var(--color-muted); }
 .featured-guide__evidence { padding: 1rem 1.2rem; border-left: 2px solid var(--color-brand); color: var(--color-muted); font-size: .88rem; }
-.featured-guide__image { max-width: 100%; }\n@media (max-width: 760px) { .featured-guide__body { grid-template-columns: 1fr; gap: .7rem; } .featured-guide__evidence { padding: .8rem 0 0; border-left: 0; border-top: 2px solid var(--color-brand); } }
+.guide-meta { margin: .5rem 0 1rem; color: var(--color-muted); font-size: .78rem; }
+@media (max-width: 760px) { .featured-guide__body, .featured-guide__body--with-image { grid-template-columns: 1fr; gap: .7rem; } .featured-guide__evidence { padding: .8rem 0 0; border-left: 0; border-top: 2px solid var(--color-brand); } }
 .listing-header { max-width: 820px; margin-bottom: 2rem; }
 .listing-header h1 { margin: .5rem 0 1rem; font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 500; letter-spacing: -.05em; line-height: 1.08; }
 .listing-header > p { max-width: 700px; color: var(--color-muted); font-size: 1.05rem; line-height: 1.65; }
@@ -249,7 +342,8 @@ const ungrouped = entries.filter(({ data }) => !groups.some((group) => group.ent
 .listing-card h3 a { text-decoration: none; }
 .listing-card > p:not(.card-kicker) { margin: .85rem 0 1.25rem; color: var(--color-muted); font-size: .9rem; }
 .card-link { margin-top: auto; color: var(--color-brand); font-size: .9rem; font-weight: 700; text-decoration: none; }
-.method-link { margin: 2rem 0; }
+.method-link { margin: 2rem 0; padding: 1.5rem; border: 1px solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-surface); }
+.method-link h2 { margin: 0 0 .5rem; font-family: var(--font-display); font-size: 1.7rem; font-weight: 500; }
 @media (max-width: 900px) { .listing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .listing-grid { grid-template-columns: 1fr; } .listing-shell { padding-top: 3rem; } }
 </style>

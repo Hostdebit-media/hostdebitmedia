@@ -12,7 +12,7 @@ async function checkPage(path, expected, forbidden = []) {
   return html;
 }
 
-const home = await checkPage("/", ["Hostdebit Media — The Agency Field Guide", "Follow the RSS feed"], ["Explore the newsletter ↗"]);
+await checkPage("/", ["Hostdebit Media — The Agency Field Guide", "Follow the RSS feed"], ["Explore the newsletter ↗"]);
 const contact = await checkPage("/contact/", ["mailto:contact@hostdebitmedia.com", "Editorial corrections"]);
 const contactFormVisible = /<form\b[^>]*action=["']\/api\/contact["']/i.test(contact);
 if (contactFormVisible) {

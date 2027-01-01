@@ -28,7 +28,7 @@ const groups = [
       {groups.map((group) => (
         <nav class="footer-group" aria-label={group.title}>
           <h2>{group.title}</h2>
-          {group.links.filter(([label, href]) => !(isNewsletterPage && href === "/newsletter/")).map(([label, href]) => <a href={href}>{label}</a>)}
+          {group.links.filter(([, href]) => !(isNewsletterPage && href === "/newsletter/")).map(([label, href]) => <a href={href}>{label}</a>)}
         </nav>
       ))}
     </div>

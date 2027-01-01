@@ -61,6 +61,18 @@ export const POST: APIRoute = async ({ request, locals }) => {
     return json(503, { error: "The contact form is temporarily unavailable. Please use the published email address." });
   }
 
+  const remoteIp = request.headers.get("cf-connecting-ip") ?? "";
+  if (!remoteIp) return json(403, { error: "Request could not be verified." });
+
+  try {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(remoteIp));
+    const rateKey = [...new Uint8Array(digest)].slice(0, 16).map(byte => byte.toString(16).padStart(2, "0")).join("");
+    const rate = await env.LEAD_LIMITER.limit({ key: rateKey });
+    if (!rate.success) return json(429, { error: "Too many submissions. Please try again later." });
+  } catch {
+    return json(503, { error: "The contact service is temporarily unavailable." });
+  }
+
   const contentType = request.headers.get("content-type") ?? "";
   const declaredLength = Number(request.headers.get("content-length") ?? "0");
   if (declaredLength > 16_384) return json(413, { error: "Request is too large." });
@@ -90,16 +102,6 @@ export const POST: APIRoute = async ({ request, locals }) => {
   if (!validation.ok) {
     if (validation.reason === "spam") return json(200, { ok: true });
     return json(400, { error: "Please check the form fields and try again.", field: validation.field });
-  }
-
-  const remoteIp = request.headers.get("cf-connecting-ip") ?? "";
-  if (!remoteIp) return json(403, { error: "Request could not be verified." });
-
-  try {
-    const rate = await env.LEAD_LIMITER.limit({ key: `contact:${remoteIp}` });
-    if (!rate.success) return json(429, { error: "Too many submissions. Please try again later." });
-  } catch {
-    return json(503, { error: "The contact service is temporarily unavailable." });
   }
 
   const token = String(input["cf-turnstile-response"] ?? input.turnstileToken ?? "").trim();

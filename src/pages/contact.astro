@@ -35,7 +35,7 @@ const turnstileSiteKey = runtimeEnv?.TURNSTILE_SITE_KEY ?? "";
         <input id="contact-subject" name="subject" type="text" minlength="3" maxlength="150" required />
         <label for="contact-message">Message</label>
         <textarea id="contact-message" name="message" rows="7" minlength="20" maxlength="5000" required></textarea>
-        <div class="contact-honeypot" aria-hidden="true">
+        <div class="contact-honeypot" aria-hidden="true" hidden>
           <label for="contact-website">Leave this field empty</label>
           <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" />
         </div>

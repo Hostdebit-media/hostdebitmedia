@@ -19,7 +19,11 @@ Production approval: **false** (unchanged)
 > **Follow-up:** The outstanding blockers from this report were subsequently
 > investigated and dispositioned in `blocker-resolution-2027-01-01.md`
 > (dependency overrides, toolkit xlsx forensics, unapproved media decision,
-> 81-URL baseline re-validation).
+> 81-URL baseline re-validation). A second remediation round (same day)
+> reduced `npm audit` findings from 14 to 4, prepared the Astro 7 migration
+> assessment (`docs/release/dependency-upgrade-plan-2027-01-01.md` §4), and
+> operationalized the XLSX, media-approval and 81-URL HTTP procedures
+> (`scripts/verify-toolkit-integrity.mjs`, `scripts/validate-url-matrix.mjs`).
 
 ## 1. Repository and branch HEAD
 

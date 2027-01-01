@@ -75,3 +75,66 @@ What exists is an **owner-provided 81-row current URL export** (2026-12-31) pres
 ## Final verdict
 
 **CONDITIONAL GO — EXPLICIT BLOCKERS REMAIN** (unchanged, now with narrower blockers). Repository-level validation is fully green and 8 of 14 dependency findings are fixed and re-audited; release to Production still requires: (1) authorized recovery of the authoritative toolkit xlsx object, (2) completed image review for the six held media IDs plus Preview object copy, (3) the planned Astro 7 dependency-upgrade PR for the remaining 6 audit findings, and (4) Preview runtime acceptance including the historical-URL comparison. Production approval remains false; this round stopped before any merge, Preview deployment or Production deployment.
+
+## Round-2 addendum — remediation mission (2027-01-01, later session)
+
+Basis: terminal SHA `158e218eb69e9022c962e2bcd6fba034d92ab6c7`. Same absolute
+restrictions honored (no Production/Preview/deploy/infra changes; no downgrades;
+no forced upgrades; media not approved; no fabricated bytes or HTTP results).
+
+**Dependency vulnerabilities (Task 1).** Investigated the six remaining findings
+per-package with `npm audit --json`, `npm ls`, `npm explain`, `npm view` and
+advisory ranges (`docs/release/dependency-upgrade-plan-2027-01-01.md` §2–§3).
+Found and applied one additional **safe, same-major** remediation: `@astrojs/cloudflare@12.6.13`
+pins wrangler exactly `4.59.2`, keeping a vulnerable nested copy (wrangler 3.0.0–4.60.0
+via miniflare 4 + zod 3.25.76). Root-level override `wrangler: "^4.135.0"`
+(matches the root devDependency spec exactly, per npm override rules; 4.59.2 →
+4.177.0 is an upgrade) removed the nested chain; only wrangler 4.177.0 +
+miniflare 5.20261217.1 (zod 4.6.6) remain. `npm audit` re-run: **6 → 4 findings**
+(astro critical + 12 advisories; @astrojs/cloudflare low SSRF + via astro;
+zod high; zod-to-ts high). Evidence that no further same-major remediation
+exists: latest astro 5.x is the installed 5.18.2 and every astro advisory range
+covers 5.x; zod-to-ts peers `zod: '^3'` so zod-4 under astro 5 breaks.
+Classification: wrangler + miniflare findings **RESOLVED AND TESTED** (audit
+re-run + full regression + CI); astro, @astrojs/cloudflare, zod, zod-to-ts
+**DEFERRED WITH JUSTIFICATION** (require the Astro 7 train; low exploitability
+documented but not counted as resolution).
+
+**Astro 7 migration assessment (Task 1b).** Prepared as a separate migration,
+not implemented here. Target: astro 7.5.8 (node ≥22.23.4, zod ^4.6.7, vite ^8.4.2)
+with adapter 14.4.11 (path A: peers astro ^7.4.0 + wrangler ^4.125.0) or adapter
+15.0.1 (path B: vite-plugin pipeline). Proposed branch
+`agent/astro7-security-upgrade` (branch creation unsupported in this session).
+Full plan, compatibility notes, regression matrix and rollback strategy:
+upgrade-plan §4.
+
+**Toolkit XLSX (Task 2).** Runbook prepared (toolkit evidence §7) and
+operationalized in `scripts/verify-toolkit-integrity.mjs`: checks size, md5/etag
+fingerprint `739cb704a7ee6fcb57ceb659ba1de2a2`, EOCD, central-directory
+consistency, per-entry CRC + sizes, workbook XML balance and 10-sheet count.
+Self-tested: exit 1 on the known-truncated file (0/7), exit 0 on a valid
+structural fixture with matching fixture fingerprints (8/8). Local file NOT
+replaced; R2 untouched. Classification: **BLOCKED BY EXTERNAL REQUIREMENT**
+(authorized Preview-bucket read); procedure RESOLVED AND TESTED at script level.
+
+**Six media IDs (Task 3).** Registry-row template and follow-up
+Preview-copy/allowlist/test-extension procedure documented (media evidence §6);
+no ID approved, allowlisted or copied. Classification: **BLOCKED BY EXTERNAL
+REQUIREMENT** (completed human review required).
+
+**81-URL HTTP validation (Task 4).** `scripts/validate-url-matrix.mjs` prepared:
+read-only GET validation of all 81 rows with status, redirect chain, final URL,
+content type, response time, canonical extraction, error classification and an
+optional authorized-Preview column; unexecuted rows keep NOT_RUN (verified by a
+limited self-test; requests fail honestly in this environment). NOT executed:
+no network route to the site and no authorized Preview origin here.
+Classification: procedure READY AND SELF-TESTED; execution **BLOCKED BY EXTERNAL
+REQUIREMENT**.
+
+**Regression validation (Task 5).** After the wrangler override: `npm test`
+19/19, `npm run test:schema` 6/6, `npm run check` 0/0/0, `npm run build`
+Complete; dist re-audited (44/44 JSON-LD incl. homepage @graph + 43 Article
+blocks, sitemap 66 unique locs, 100/100 internal hrefs, /software/ 19 cards +
+featured + 18 images, /workflows/ 23 cards + 19 images, 29/29 download mapping,
+Contact/Newsletter still disabled, wrangler.jsonc untouched). GitHub Actions on
+the terminal SHA of this round recorded in the session transcript.

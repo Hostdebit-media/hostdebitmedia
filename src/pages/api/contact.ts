@@ -67,10 +67,17 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
   let input: Record<string, unknown>;
   try {
+    const rawBody = await request.arrayBuffer();
+    if (rawBody.byteLength > 16_384) return json(413, { error: "Request is too large." });
+    const boundedRequest = new Request(request.url, {
+      method: "POST",
+      headers: request.headers,
+      body: rawBody,
+    });
     if (contentType.includes("application/json")) {
-      input = await request.json() as Record<string, unknown>;
+      input = await boundedRequest.json() as Record<string, unknown>;
     } else if (contentType.includes("application/x-www-form-urlencoded") || contentType.includes("multipart/form-data")) {
-      const form = await request.formData();
+      const form = await boundedRequest.formData();
       input = Object.fromEntries(form.entries());
     } else {
       return json(415, { error: "Unsupported content type." });

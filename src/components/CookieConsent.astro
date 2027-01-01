@@ -15,7 +15,7 @@
   const CONSENT_KEY = "hdm_analytics_consent_v1";
   const GTM_ID = "GTM-PJK2B9VZ";
   const GA4_ID = "G-W9MDZ524B3";
-  declare global { interface Window { dataLayer: Array<Record<string, unknown>>; } }
+  declare global { interface Window { dataLayer: unknown[]; gtag: (...args: unknown[]) => void; } }
   type Consent = { analytics: boolean; updatedAt: string; version: 1 };
 
   function readConsent(): Consent | null {
@@ -28,9 +28,22 @@
     } catch { return null; }
   }
 
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = (...args: unknown[]) => { window.dataLayer.push(args); };
+
+  function updateConsent(analytics: boolean) {
+    window.gtag("consent", "update", {
+      analytics_storage: analytics ? "granted" : "denied",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+    });
+  }
+
   function loadAnalytics() {
     if (document.querySelector('script[data-hdm-gtm="true"]')) return;
-    window.dataLayer = window.dataLayer || [];
+    window.gtag("consent", "default", { analytics_storage: "denied", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
+    updateConsent(true);
     window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
     const script = document.createElement("script");
     script.async = true;
@@ -49,7 +62,7 @@
     if (analytics) loadAnalytics();
     else {
       document.documentElement.dataset.analytics = "disabled";
-      window.dataLayer = window.dataLayer || [];
+      updateConsent(false);
       window.dataLayer.push({ event: "hdm_analytics_consent_denied" });
     }
     window.dispatchEvent(new CustomEvent("hdm:consent-changed", { detail: consent }));

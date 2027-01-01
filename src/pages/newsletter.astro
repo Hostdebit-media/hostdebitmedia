@@ -2,10 +2,48 @@
 import StaticPage from "../components/StaticPage.astro";
 ---
 <StaticPage title="The Hostdebitmedia newsletter." description="Practical notes on agency software, client workflows and useful resources." eyebrow="STAY INFORMED">
-  <div class="static-callout"><strong>Subscriptions are not open in this rebuilt site yet.</strong><p>We are not collecting newsletter email addresses through this preview. No subscription form is active here.</p></div>
-  <h2>What the newsletter is intended to cover</h2>
+  <p>Get occasional practical notes on agency workflows, software decisions and useful resources. Subscribing is optional and does not restrict access to our public content.</p>
+  <form id="newsletter-form" class="newsletter-form" action="/api/newsletter/subscribe" method="post">
+    <label for="newsletter-email">Email address</label>
+    <input id="newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+    <label class="newsletter-consent"><input name="consent" type="checkbox" value="true" required /> I agree to receive the Hostdebit Media newsletter and understand that I can unsubscribe at any time. Read the <a href="/newsletter/privacy/">newsletter privacy notice</a>.</label>
+    <div class="newsletter-honeypot" aria-hidden="true"><label for="newsletter-website">Leave this field empty</label><input id="newsletter-website" name="website" tabindex="-1" autocomplete="off" /></div>
+    <button type="submit">Request subscription</button>
+    <p id="newsletter-status" role="status" aria-live="polite"></p>
+  </form>
+  <h2>What the newsletter covers</h2>
   <ul><li>Practical agency workflows and client delivery.</li><li>Software comparisons, pricing changes and product limitations.</li><li>Templates and resources that can be used without subscribing.</li></ul>
-  <p>Public guides and resources remain accessible without an email address. When subscriptions are enabled, the signup process and privacy information will be published clearly.</p>
+  <p>After submitting your address, you must confirm using the link sent to your inbox. Unconfirmed addresses are not subscribed.</p>
   <p>For general questions, contact <a href="mailto:contact@hostdebitmedia.com">contact@hostdebitmedia.com</a>.</p>
-  <p>Read the <a href="/newsletter/privacy/">newsletter privacy notice</a>.</p>
 </StaticPage>
+<script>
+  const form = document.querySelector<HTMLFormElement>("#newsletter-form");
+  const status = document.querySelector<HTMLElement>("#newsletter-status");
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (button) button.disabled = true;
+    if (status) status.textContent = "Submitting…";
+    try {
+      const response = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
+      const result = await response.json() as { message?: string; error?: string };
+      if (!response.ok) throw new Error(result.error || "The request could not be completed.");
+      if (status) status.textContent = result.message || "Check your inbox for a confirmation link.";
+      form.reset();
+    } catch (error) {
+      if (status) status.textContent = error instanceof Error ? error.message : "The request could not be completed.";
+    } finally { if (button) button.disabled = false; }
+  });
+</script>
+<style>
+.newsletter-form { display: grid; gap: .75rem; max-width: 560px; margin: 1.5rem 0 2rem; padding: 1.25rem; border: 1px solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-surface); }
+.newsletter-form > label { font-weight: 650; }
+.newsletter-form input[type="email"] { width: 100%; min-height: 46px; padding: .65rem .75rem; border: 1px solid var(--color-line); border-radius: 6px; font: inherit; }
+.newsletter-consent { display: flex; align-items: flex-start; gap: .6rem; color: var(--color-muted); font-size: .9rem; font-weight: 400 !important; }
+.newsletter-consent input { margin-top: .35rem; }
+.newsletter-form button { min-height: 46px; padding: .65rem 1rem; border: 0; border-radius: 6px; background: var(--color-brand); color: white; font: inherit; font-weight: 700; cursor: pointer; }
+.newsletter-form button:disabled { opacity: .6; cursor: wait; }
+.newsletter-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+#newsletter-status { min-height: 1.5em; margin: 0; color: var(--color-muted); }
+</style>

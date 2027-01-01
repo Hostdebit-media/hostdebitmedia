@@ -1,8 +1,21 @@
 ---
 import StaticPage from "../components/StaticPage.astro";
+const runtimeEnv = (Astro.locals as unknown as { runtime?: { env?: {
+  NEWSLETTER_ENABLED?: string;
+  NEWSLETTER_DB?: unknown;
+  NEWSLETTER_LIMITER?: unknown;
+  RESEND_API_KEY?: string;
+  RESEND_FROM_EMAIL?: string;
+} } }).runtime?.env;
+const newsletterEnabled = runtimeEnv?.NEWSLETTER_ENABLED === "true" &&
+  Boolean(runtimeEnv.NEWSLETTER_DB) &&
+  Boolean(runtimeEnv.NEWSLETTER_LIMITER) &&
+  Boolean(runtimeEnv.RESEND_API_KEY) &&
+  Boolean(runtimeEnv.RESEND_FROM_EMAIL);
 ---
 <StaticPage title="The Hostdebitmedia newsletter." description="Practical notes on agency software, client workflows and useful resources." eyebrow="STAY INFORMED">
   <p>Get occasional practical notes on agency workflows, software decisions and useful resources. Subscribing is optional and does not restrict access to our public content.</p>
+  {newsletterEnabled ? (
   <form id="newsletter-form" class="newsletter-form" action="/api/newsletter/subscribe" method="post">
     <label for="newsletter-email">Email address</label>
     <input id="newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" required />
@@ -11,6 +24,12 @@ import StaticPage from "../components/StaticPage.astro";
     <button type="submit">Request subscription</button>
     <p id="newsletter-status" role="status" aria-live="polite"></p>
   </form>
+  ) : (
+    <div class="static-callout">
+      <strong>Newsletter subscriptions are temporarily unavailable.</strong>
+      <p>No email addresses are collected until the dedicated Preview database, rate limiter and email configuration have been provisioned and verified.</p>
+    </div>
+  )}
   <h2>What the newsletter covers</h2>
   <ul><li>Practical agency workflows and client delivery.</li><li>Software comparisons, pricing changes and product limitations.</li><li>Templates and resources that can be used without subscribing.</li></ul>
   <p>After submitting your address, you must confirm using the link sent to your inbox. Unconfirmed addresses are not subscribed.</p>

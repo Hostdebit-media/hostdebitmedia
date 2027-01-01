@@ -7,10 +7,15 @@ const migration = readFileSync(
   new URL("../migrations/0001_newsletter_core.sql", import.meta.url),
   "utf8",
 );
+const migration2 = readFileSync(
+  new URL("../migrations/0002_newsletter_unsubscribe_token.sql", import.meta.url),
+  "utf8",
+);
 
 function database() {
   const db = new DatabaseSync(":memory:");
   db.exec(migration);
+  db.exec(migration2);
   return db;
 }
 

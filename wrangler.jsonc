@@ -20,6 +20,14 @@
   ],
   "ratelimits": [
     {
+      "name": "LEAD_LIMITER",
+      "namespace_id": 86743053,
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    },
+    {
       "name": "NEWSLETTER_LIMITER",
       "namespace_id": 86743054,
       "simple": {
@@ -29,7 +37,13 @@
     }
   ],
   "vars": {
-    "NEWSLETTER_ENABLED": "false"
+    "CONTACT_ENABLED": "false",
+    "CONTACT_TO_EMAIL": "contact@hostdebitmedia.com",
+    "ENVIRONMENT": "preview",
+    "NEWSLETTER_ENABLED": "false",
+    "RESEND_FROM_EMAIL": "newsletter@hostdebitmedia.com",
+    "SITE_URL": "https://hostdebitmedia-preview.hdmd.workers.dev",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAFzYjmf4hbjEo4SQ"
   },
   "r2_buckets": [
     {

@@ -10,7 +10,8 @@
     "check": "astro check",
     "typecheck": "astro check",
     "test": "node --experimental-sqlite --test tests/*.test.mjs",
-    "test:schema": "node --experimental-sqlite --test tests/schema.test.mjs"
+    "test:schema": "node --experimental-sqlite --test tests/schema.test.mjs",
+    "verify:contracts": "node scripts/verify-preview-contracts.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "14.4.11",

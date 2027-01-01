@@ -50,10 +50,10 @@ jobs:
         run: node scripts/verify-preview-content.mjs
       - name: Audit source HTML and Markdown body parity
         run: node scripts/audit-content-body-parity.mjs
-      - name: Verify public functionality and retired endpoints
+      - name: Verify preview contracts (ratified Astro 7 contracts)
         env:
           PREVIEW_URL: https://hostdebitmedia-preview.hdmd.workers.dev
-        run: node scripts/verify-public-functionality.mjs
+        run: node scripts/verify-preview-contracts.mjs
       - name: Explain missing Cloudflare credential
         if: ${{ env.CLOUDFLARE_API_TOKEN == '' }}
         run: echo 'Preview build passed, but deployment and live tests were skipped because CLOUDFLARE_API_TOKEN is not configured.'

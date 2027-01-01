@@ -34,3 +34,14 @@ jobs:
         run: npm run check
       - name: Production build (no deployment)
         run: npm run build
+      - name: Preview contract suite (local workerd, no deployment)
+        env:
+          SUITE_MODE: ci-local
+        run: |
+          npx wrangler dev --config dist/server/wrangler.json --port 8787 &
+          WORKER_PID=$!
+          sleep 15
+          node scripts/verify-preview-contracts.mjs
+          SUITE_RC=$?
+          kill $WORKER_PID || true
+          exit $SUITE_RC

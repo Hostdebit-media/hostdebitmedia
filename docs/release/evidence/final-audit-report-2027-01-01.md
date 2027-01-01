@@ -3,7 +3,11 @@
 Date: 2027-01-01 (UTC)
 Repository: `Hostdebit-media/hostdebitmedia`
 Working branch: `arena/f3cb2cd1-hostdebitmedia`
-Final HEAD SHA: `ec647498740df5f937350cc90cce887ce3915c5c`
+
+**SHA distinction (corrected):**
+- **Code-final SHA (all code and test changes):** `ec647498740df5f937350cc90cce887ce3915c5c`
+- **Documentation-final HEAD of the audit round:** `2fa7fb48116faf6c9b5fb761195c464049d9b2733` (adds the final audit report itself; no code changes)
+
 Production approval: **false** (unchanged)
 
 > **Branch deviation (documented):** The master task asked for a dedicated
@@ -12,17 +16,25 @@ Production approval: **false** (unchanged)
 > audit work was committed and pushed on the current session branch. No
 > existing branch was overwritten and no work was discarded.
 
+> **Follow-up:** The outstanding blockers from this report were subsequently
+> investigated and dispositioned in `blocker-resolution-2027-01-01.md`
+> (dependency overrides, toolkit xlsx forensics, unapproved media decision,
+> 81-URL baseline re-validation).
+
 ## 1. Repository and branch HEAD
 
 - Base of session branch: `d7856c20a67419b918301520042fd557693763ec` (`main`).
 - Candidate history integrated by fast-forward to `3fc56f6` (previous audited
   candidate), then P0 commit `649310e`, then this session's P1 commits.
-- Final HEAD: `ec647498740df5f937350cc90cce887ce3915c5c`.
+- Code-final SHA: `ec647498740df5f937350cc90cce887ce3915c5c`; documentation-final HEAD of the audit round: `2fa7fb48116faf6c9b5fb761195c464049d9b2733` (report-only commit).
 - Open PR: #1 `[Draft] Validate Astro reconstruction and public homepage`
   (head `feat/astro-content-collections`) — untouched by this session.
-- GitHub Actions for final SHA: **Validate Astro application run
+- GitHub Actions for the audit round:
+  code-final `ec64749` → **Validate Astro application run
   53147302588 — completed/success**
-  (https://github.com/Hostdebit-media/hostdebitmedia/actions/runs/53147302588).
+  (https://github.com/Hostdebit-media/hostdebitmedia/actions/runs/53147302588);
+  documentation-final `2fa7fb4` → **run 53147512759 — completed/success**
+  (https://github.com/Hostdebit-media/hostdebitmedia/actions/runs/53147512759).
 
 ## 2. Initial audit findings (Phase A recon)
 
@@ -94,7 +106,8 @@ P1 (this session): `src/pages/index.astro`, `src/pages/[section].astro`,
 - `2701b81` fix(p1): homepage Organization+WebSite @graph and Article JSON-LD
 - `6a1ec4c` test: cover newline neutralization in contact validation
 - `bced7a5` docs: update go-live state after full repository audit
-- `ec64749` docs: refresh branch_head in go-live state (final HEAD)
+- `ec64749` docs: refresh branch_head in go-live state (code-final commit)
+- `2fa7fb4` docs: add final full repository audit report (documentation-final commit of the audit round)
 
 ## 6. Tests executed and exact results
 
@@ -129,8 +142,10 @@ No test was reported as PASS without executing. No test was weakened or removed.
 
 ## 7. GitHub Actions for the final commit
 
-- Final SHA `ec647498740df5f937350cc90cce887ce3915c5c`:
+- Code-final SHA `ec647498740df5f937350cc90cce887ce3915c5c`:
   **Validate Astro application run 53147302588 — completed/success.**
+- Documentation-final HEAD `2fa7fb48116faf6c9b5fb761195c464049d9b2733`:
+  **Validate Astro application run 53147512759 — completed/success.**
 - Earlier: `3fc56f6` → run 53142255219 success; `eb3195a` → run 53142203260 success.
 - No Preview deployment workflow was triggered (prohibited in this session).
 
@@ -242,8 +257,8 @@ requires a Preview deployment (Step 1 remains BLOCKED).
 - Production website, Worker, D1, R2, DNS and secrets: **not modified**.
 - No merge into `main`. No Production deployment. No Preview deployment
   triggered. No Cloudflare infrastructure or binding changes.
-- Pushed: `arena/f3cb2cd1-hostdebitmedia` @ `ec64749` (new branch on origin).
-- CI: Validate run 53147302588 **success** on the final SHA.
+- Pushed: `arena/f3cb2cd1-hostdebitmedia` @ `2fa7fb4` (documentation-final; code-final `ec64749`).
+- CI: Validate runs 53147302588 (`ec64749`) and 53147512759 (`2fa7fb4`) both **success**.
 
 ## 14. Final release-readiness assessment
 
@@ -275,7 +290,7 @@ dependency-upgrade decision. Production approval remains **false**.
 | Media allowlist | 6 unapproved IDs | NOT FIXED — decision pending | §12 |
 | URL reconciliation (81) | Export unavailable | IN_PROGRESS (source-level) | §10 |
 | Dependency vulnerabilities | 14 findings | NOT FIXED — deferred (breaking majors) | `npm audit`; P2-1 |
-| CI for final SHA | Not run for new commits | PASS | Run 53147302588 success |
+| CI for audit-round SHAs | Not run for new commits | PASS | Runs 53147302588 (`ec64749`) and 53147512759 (`2fa7fb4`) success |
 | Production approval | false | false (unchanged) | `go-live-state.json` |
 
 ## 16. Conclusion

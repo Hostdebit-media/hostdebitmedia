@@ -1,6 +1,10 @@
 {
   "branch": "arena/f3cb2cd1-hostdebitmedia",
-  "branch_note": "Master task requested a dedicated agent/full-repository-audit-fixes branch. This Arena session is bound to arena/f3cb2cd1-hostdebitmedia and cannot create or switch branches; all audit work is committed on the current session branch instead. No existing branch was overwritten.",
+  "branch_note": "Master tasks requested dedicated agent branches. This Arena session is bound to arena/f3cb2cd1-hostdebitmedia and cannot create or switch branches; both audit and blocker-resolution work are committed on the current session branch. No existing branch was overwritten; all prior commits preserved.",
+  "sha_distinction": {
+    "audit_round_code_final": "ec647498740df5f937350cc90cce887ce3915c5c",
+    "audit_round_documentation_final": "2fa7fb48116faf6c9b5fb761195c464049d9b2733"
+  },
   "production_approval": {
     "granted": false,
     "approved_by": null,
@@ -15,56 +19,59 @@
         "docs/release/evidence/step-01-parity-audit.md",
         "docs/release/evidence/full-repository-audit-2027-01-01.md"
       ],
-      "note": "Source-level parity fixes implemented and validated (homepage, /software/, /workflows/, /about/ resource links, archive ordering, approved media cards). Runtime/HTML/route/media/browser acceptance still requires a Preview deployment, which is prohibited in this session."
+      "note": "Source-level parity fixes implemented and validated (homepage, /software/, /workflows/, /about/ resource links, archive ordering, approved media cards). Runtime/HTML/route/media/browser acceptance still requires a Preview deployment, which remains unauthorized."
     },
     {
       "step": 2,
       "name": "Reconciliation 81 URL",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "evidence": [
         "docs/release/evidence/step-02-url-reconciliation.md",
         "docs/release/current-url-baseline.md",
         "docs/release/evidence/step-02-url-matrix-2026-12-31.csv",
         "docs/release/evidence/step-02-download-object-matrix-2026-12-31.csv"
       ],
-      "note": "Original 2026-12-29 81-URL export (job 41e73c84-f301-4457-a4f0-5b056e4e975e) remains unavailable and was not invented. Source-level inventory built from sitemap (66 unique locs), 43 content snapshots, 29 download handlers and 5 template pages. HTTP validation not performed."
+      "note": "Historical 2026-12-29 crawl export (job 41e73c84-f301-4457-a4f0-5b056e4e975e) is unavailable and owner-confirmed lost (2026-12-31); not invented. The owner-provided 81-row current URL export was re-validated against the current build on 2027-01-01: 43/43 snapshots present, 16/16 download URLs mapped, sitemap delta explained (/cookies/ and /topics/ added after the export). Replacement baseline is current; historical parity claim remains impossible without the original export. No HTTP tests performed."
     },
     {
       "step": 3,
       "name": "Audit 29 telechargements",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "evidence": [
         "docs/release/evidence/step-02-download-object-matrix-2026-12-31.csv",
-        "docs/release/evidence/full-repository-audit-2027-01-01.md"
+        "docs/release/evidence/toolkit-xlsx-reconciliation-2027-01-01.md"
       ],
-      "note": "Source-level audit complete: 29/29 download handlers match the object matrix (key, filename, MIME, size). One real divergence remains NOT FIXED/BLOCKED: public/downloads/agency-operations-toolkit-v2.xlsx (17,983 bytes) vs authoritative R2/handler size 31,266 bytes. R2 objects must not be overwritten in this session."
+      "note": "29/29 handlers match the object matrix. Toolkit xlsx root cause identified by forensics on 2027-01-01: the local public/ copy is a truncated partial transfer (14 ZIP local headers, 0 central-directory records, no EOCD; 13 entries CRC-verified; sheet10 cut mid-stream), not a different document version. Authoritative object = R2 31,266 bytes, etag 739cb704a7ee6fcb57ceb659ba1de2a2. Reconciliation proposal documented; recovery requires an authorized R2/Preview-bucket read. R2 not modified. All other 12 local download files match their etags byte-for-byte."
     },
     {
       "step": 4,
       "name": "Audit medias",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED",
       "evidence": [
-        "docs/release/evidence/full-repository-audit-2027-01-01.md"
+        "docs/release/evidence/unapproved-media-ids-2027-01-01.md",
+        "docs/MEDIA-MIGRATION-MANIFEST.md"
       ],
-      "note": "src/lib/media.ts allowlist (37 entries) enforced by the /media/ handler; only /media/editorial/<id>/<file> is served. Six published source image IDs are not in the allowlist and live Production serves them via /media/<id>/card/; candidate does not serve those URLs. Decision on the six unapproved IDs is pending."
+      "note": "Decision documented on 2027-01-01: the six unapproved image IDs are NOT added to the allowlist. Manifest evidence: five are Pending (provenance claims only, no reviewer/timestamp), a19399b0 has no review record (hold); Preview bucket intentionally lacks the six objects (404 by design). Unblock path: completed human image review, authorized Preview object copy, then allowlist + test extension. The 37 approved entries remain enforced by the media handler."
     },
     {
       "step": 5,
       "name": "Audit SEO et contenu",
       "status": "IN_PROGRESS",
       "evidence": [
-        "docs/release/evidence/full-repository-audit-2027-01-01.md"
+        "docs/release/evidence/full-repository-audit-2027-01-01.md",
+        "docs/release/evidence/final-audit-report-2027-01-01.md"
       ],
-      "note": "Source-level SEO audit complete: 56 built pages all have title, meta description, canonical (hostdebitmedia.com), OG title, twitter:card and exactly one h1; 87 images all have alt; no heading-level skips; 44 JSON-LD blocks parse. Homepage now emits Organization + WebSite @graph; article pages emit Article JSON-LD with dates from snapshots. Sitemap has 66 unique locs including /cookies/."
+      "note": "Source-level SEO audit complete and re-validated after blocker-resolution changes: 56 built pages all have title, meta description, canonical, OG title, twitter:card and exactly one h1; 87 images all have alt; no heading-level skips; 44 JSON-LD blocks parse; homepage Organization+WebSite @graph and Article JSON-LD in place. Sitemap 66 unique locs. Runtime verification still requires Preview."
     },
     {
       "step": 6,
       "name": "Securite et gouvernance GitHub",
       "status": "IN_PROGRESS",
       "evidence": [
+        "docs/release/dependency-upgrade-plan-2027-01-01.md",
         "docs/release/evidence/full-repository-audit-2027-01-01.md"
       ],
-      "note": "Source-level security audit complete: CSP aligned between public/_headers and middleware (no unsafe-inline in script-src); Contact/Newsletter fail closed; newsletter tokens hashed (SHA-256) and single-use; D1 errors never exposed; rate limiting via Cloudflare bindings. npm audit reports 14 vulnerabilities, all requiring breaking major upgrades (astro 7, wrangler 3.107.3) and therefore deferred per task rules. GitHub Actions permissions/triggers reviewed; validate workflow triggers on the session branch."
+      "note": "npm audit reduced from 14 (1 critical, 9 high, 3 moderate, 1 low) to 6 (1 critical, 5 high) on 2027-01-01 via validated same-major package.json overrides (ws, undici, sharp, css-what, domutils, esbuild fixed; css-select, svgo cleared transitively). Remaining 6 findings require the documented Astro 7 + adapter 15 major upgrade train (reachability verified low/none for current usage); rejected remediations documented. CSP/consent/newsletter security controls unchanged and tested."
     },
     {
       "step": 7,
@@ -78,16 +85,17 @@
       "name": "Validation Release Candidate",
       "status": "IN_PROGRESS",
       "evidence": [
-        "docs/release/evidence/full-repository-audit-2027-01-01.md"
+        "docs/release/evidence/blocker-resolution-2027-01-01.md",
+        "docs/release/evidence/final-audit-report-2027-01-01.md"
       ],
-      "note": "Repository-level validation executed on the final candidate: npm test 19/19, npm run test:schema 6/6, npm run check 0 errors/0 warnings/0 hints, npm run build Complete. GitHub Actions result for the final commit SHA is recorded in the audit report."
+      "note": "Blocker-resolution round validation on 2027-01-01: npm audit 6 findings (post-override), npm test 19/19, test:schema 6/6, check 0/0/0, build Complete. GitHub Actions result for this round's terminal commit recorded in the session transcript and the branch's Actions history."
     },
     {
       "step": 9,
       "name": "Autorisation et deploiement prod",
       "status": "TODO",
       "evidence": [],
-      "note": "Production approval remains false. No merge into main, no Production deployment, no Preview deployment triggered in this session."
+      "note": "Production approval remains false. No merge into main, no Production deployment, no Preview deployment triggered."
     },
     {
       "step": 10,
@@ -97,11 +105,9 @@
     }
   ],
   "last_iteration": {
-    "current_step": 1,
+    "current_step": 8,
     "status": "IN_PROGRESS",
-    "branch_head": "bced7a5",
-    "git_status": "P1 editorial parity, JSON-LD structured data and contact-validation test coverage committed on arena/f3cb2cd1-hostdebitmedia in this session; see git log.",
-    "git_log": "Full repository audit (Phases A-H) executed. P0 fixes committed as 649310e (CSP alignment, newsletter D1 error hardening, /cookies/ sitemap coverage, validate workflow trigger, release-gate tests). P1 fixes in this session: homepage and archive editorial parity with live Production (approved media cards, archive group ordering, featured Content Snare guide, About resource links), homepage Organization+WebSite @graph JSON-LD, Article JSON-LD on article pages, contact-validation newline-injection test coverage. Validation: npm test 19/19, test:schema 6/6, check 0/0/0, build Complete. No Production changes, no merge, no deployment, no Preview deployment triggered.",
+    "branch_head_scope": "last code and evidence commit of the blocker-resolution round; the commit that introduces this go-live-state update is the terminal commit of the round and is not self-recordable here",
     "production_changes": false,
     "production_approval": false
   }

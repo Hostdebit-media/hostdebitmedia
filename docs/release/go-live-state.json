@@ -75,11 +75,11 @@
     }
   ],
   "last_iteration": {
-    "current_step": 2,
+    "current_step": 1,
     "status": "IN_PROGRESS",
-    "branch_head": "2a38a4e5132da10a75baf7d91b4493c9e327f528",
+    "branch_head": "d6e46b27479d26e5d9306ebb25f749de511a7124",
     "git_status": "UNAVAILABLE via connected GitHub API; no local git working tree/CLI session exposed",
-    "git_log": "Updated release state and Step 01 evidence on fix/newsletter-analytics-consent. Read-only Production page comparison confirms homepage module/CTA drift and that Contact and Newsletter forms are live in Production but intentionally disabled in the candidate pending safe Preview runtime validation. Candidate sitemap source includes /topics/; its absence from the supplied 81-row export is an export-coverage discrepancy. CI run 53139273578 passed unit/schema tests, Astro diagnostics and build on prior code commit fb12e783; no deployment. Step 01 remains BLOCKED, Step 02 IN_PROGRESS; runtime HTTP crawl remains unverified.",
+    "git_log": "Restored the Production homepage content hierarchy and featured Software archive guide on fix/newsletter-analytics-consent. Production URLs were read for homepage, Software, Workflows, Start here, About, Editorial policy, How we evaluate and Disclosures. Selected homepage article destinations were checked against live Production links. GitHub Actions run #397 (53140995398), commit abab1c4302ed74d2f948e9c76ff9857e69f928d3, passed dependency install, unit/schema tests, Astro diagnostics and production build without deployment. Software/Workflows card order and media parity, institutional-page runtime parity, navigation runtime parity and HTTP crawl remain unverified. Contact and Newsletter remain disabled pending isolated Preview binding/runtime validation. Step 01 remains BLOCKED until an approved Preview deployment and runtime checks.",
     "production_changes": false,
     "production_approval": false
   }

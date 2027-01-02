@@ -8,8 +8,8 @@
   "d1_databases": [
     {
       "binding": "NEWSLETTER_DB",
-      "database_name": "hdmedia-newsletter-preview",
-      "database_id": "c8e9c4a0-7f84-4905-bb8e-7b40821d7ef0",
+      "database_name": "hdmedia-newsletter-preview-v2",
+      "database_id": "c4376894-59e0-4b70-8e49-97db3f651cd9",
       "migrations_dir": "migrations"
     }
   ],

@@ -71,7 +71,7 @@ test("Contact and Newsletter fail closed in Preview configuration and preserve t
   assert.equal(config.vars.CONTACT_TO_EMAIL, "contact@hostdebitmedia.com");
   assert.equal(config.vars.RESEND_FROM_EMAIL, "newsletter@hostdebitmedia.com");
   assert.equal(config.name, "hostdebitmedia-preview");
-  assert.equal(config.d1_databases[0].database_name, "hdmedia-newsletter-preview");
+  assert.equal(config.d1_databases[0].database_name, "hdmedia-newsletter-preview-v2");
   assert.equal(config.r2_buckets[0].bucket_name, "hdmedia-media-preview");
   assert.ok(!JSON.stringify(config).includes("RESEND_API_KEY"));
   assert.ok(!JSON.stringify(config).includes("TURNSTILE_SECRET_KEY"));

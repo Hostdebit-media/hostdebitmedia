@@ -3,20 +3,12 @@ import { getNewsletterEnv, hashToken, html } from "../../../lib/newsletter";
 
 const TOKEN_PATTERN = /^[a-f0-9]{64}$/;
 
-export const GET: APIRoute = async ({ request, locals }) => {
+export const GET: APIRoute = async ({ locals }) => {
   const env = getNewsletterEnv(locals);
-  if (env.NEWSLETTER_ENABLED !== "true" || !env.NEWSLETTER_DB) return html(503, "Newsletter unavailable", "The newsletter service is temporarily unavailable.");
-  const token = new URL(request.url).searchParams.get("token") ?? "";
-  if (!TOKEN_PATTERN.test(token)) return html(400, "Invalid confirmation link", "This confirmation link is invalid or incomplete.");
-  const tokenHash = await hashToken(token);
-  let pending: { expires_at: string } | null;
-  try {
-    pending = await env.NEWSLETTER_DB.prepare("SELECT expires_at FROM newsletter_pending WHERE token_hash = ? AND status = 'pending'").bind(tokenHash).first<{ expires_at: string }>();
-  } catch {
+  if (env.NEWSLETTER_ENABLED !== "true" || !env.NEWSLETTER_DB) {
     return html(503, "Newsletter unavailable", "The newsletter service is temporarily unavailable.");
   }
-  if (!pending || Date.parse(pending.expires_at) <= Date.now()) return html(410, "Confirmation link expired", "This link is invalid or expired. You can request a new confirmation from the newsletter page.");
-  return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Confirm newsletter</title><main style="max-width:42rem;margin:4rem auto;padding:0 1rem;font:16px/1.6 system-ui"><h1>Confirm your subscription</h1><p>Confirm that you want to receive the Hostdebit Media newsletter.</p><form method="post" action="/api/newsletter/confirm"><input type="hidden" name="token" value="${token}"><button type="submit">Confirm subscription</button></form></main></html>`, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+  return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="referrer" content="no-referrer"><title>Confirm newsletter</title><main style="max-width:42rem;margin:4rem auto;padding:0 1rem;font:16px/1.6 system-ui"><h1>Confirm your subscription</h1><p>Confirm that you want to receive the Hostdebit Media newsletter.</p><form method="post" action="/api/newsletter/confirm" data-newsletter-token-form><input type="hidden" name="token"><button type="submit" disabled>Confirm subscription</button><p role="status" aria-live="polite"></p></form></main><script type="module" src="/newsletter-token-link.js"></script></html>`, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff" } });
 };
 
 export const POST: APIRoute = async ({ request, locals }) => {

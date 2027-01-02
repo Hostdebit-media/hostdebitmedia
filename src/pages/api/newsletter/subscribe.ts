@@ -51,8 +51,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
     return json(503, { error: "Newsletter subscriptions are temporarily unavailable." });
   }
   const origin = new URL(request.url).origin;
-  const confirmUrl = new URL("/api/newsletter/confirm?token=" + confirmationToken, origin).toString();
-  const cancelUrl = new URL("/api/newsletter/unsubscribe?token=" + unsubscribeToken, origin).toString();
+  // Tokens live in URL fragments: browsers do not send fragments in HTTP requests or Referer headers.
+  const confirmUrl = new URL("/api/newsletter/confirm#token=" + confirmationToken, origin).toString();
+  const cancelUrl = new URL("/api/newsletter/unsubscribe#token=" + unsubscribeToken, origin).toString();
   const sent = await sendResend(env, email, "Confirm your Hostdebit Media newsletter subscription", [
     "You requested to subscribe to the Hostdebit Media newsletter.", "",
     "Confirm your subscription within 24 hours:", confirmUrl, "",
